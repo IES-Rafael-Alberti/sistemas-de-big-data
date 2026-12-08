@@ -9,6 +9,8 @@ Esta carpeta contiene dos mini-prácticas de arranque para introducir conceptos 
 | UD2.1 | [`ud2.1-hdfs-replicas/`](./ud2.1-hdfs-replicas/README.md) | `simular_replicas.py` | Cómo HDFS reparte bloques y réplicas; qué pasa si caen nodos. |
 | UD2.2 | [`ud2.2-parquet-duckdb/`](./ud2.2-parquet-duckdb/README.md) | `latencias_web.csv` + `02_latencias.sql` | Convertir CSV a Parquet con DuckDB CLI y consultar el resultado. |
 
+**Actividad de aula (sin instalación):** [¿Cómo guardarías las incidencias del centro?](UD2_Actividad_NoSQL_Incidencias.md). Comparación de diseños SQL, MongoDB y Cassandra a partir de las consultas que necesita el centro.
+
 ## Antes de empezar
 
 1. Abre una terminal en la carpeta de la práctica correspondiente.
