@@ -7,7 +7,8 @@
 > forman parte de la ruta principal. AWS se revisará por separado.
 
 > **Propósito**: Contraste curricular — los mismos conceptos ELT que ya practicaron con dlt,
-> ahora con herramientas del mundo real. Optativo pero evaluable: propuesta de escala sobre 10, pendiente de validación docente (10 = completo y justificado; 5 = parcial; 1 = no realizado), sin nota independiente.
+> ahora con herramientas del mundo real. Ampliación optativa; cualquier calificación
+> dependerá de que se publique una tarea con criterios explícitos.
 >
 > Docente: Airbyte se asume ya instalado en un servidor (EC2). Antes de
 > impartir UD2 solo hay que validar acceso, conectores y destino Postgres.
@@ -29,8 +30,10 @@
 
 ### Airbyte (servidor EC2)
 
-Airbyte **no se instala durante la práctica**. Se parte de un servidor ya
-preparado por el docente o el departamento (EC2).
+Para la práctica GUI descrita originalmente, Airbyte **no se instala durante la
+sesión**: se parte de un servidor ya preparado por el docente o el departamento
+(EC2). La variante de instalación por el alumnado está archivada y requiere
+adaptación y validación antes de asignarla.
 
 > ⚠️ **Versión vigente: Airbyte 2.6**, que se instala con `abctl` (Kubernetes).
 > La guía antigua de Docker Compose con Airbyte 0.50.50 está obsoleta y no es
@@ -97,14 +100,26 @@ Configuración recomendada de Postgres:
 
 ## Variante EC2 (opcional, ampliación)
 
-Airbyte también se puede desplegar en una instancia EC2 (t3.large, 50 GB) con
-Docker, según las notas de `03-practicas/Tareas/005/_profesor/operativa/ec2-airbyte.txt`.
-**No es la opción recomendada para clase**: Docker en local no es viable (las
-versiones antiguas que funcionaban ya no se encuentran y el instalador oficial
-es para servidor, demasiado pesado para portátiles). Queda como ampliación
-opcional y no obligatoria; se valorará según avance del curso. Lo más
-interesante de Airbyte no es su GUI web, sino la cantidad de conectores
-(orígenes y destinos) que ofrece.
+Sí: existe material para **desplegar Airbyte en EC2 y hacer una ingesta desde
+esa instancia**. Se conserva como ampliación opcional, fuera de la ruta
+principal dlt/Kafka:
+
+- La guía antigua completa de instalación y carga se archivó en
+  `90-archivo/airbyte-antiguo/005-IntegracionTransferenciaDatos-II_Actividades-abctl-original.md`;
+  cubre Airbyte OSS con `abctl` y una ingesta hacia MinIO.
+- Las notas de despliegue EC2 están en
+  `03-practicas/Tareas/005/_profesor/operativa/ec2-airbyte.txt` (material
+  docente, no disponible en la copia pública del alumnado).
+- La práctica interactiva de GUI/ingesta a Postgres se conserva como histórico
+  en `90-archivo/airbyte-antiguo/practica-airbyte-gui-proxmox-original.md`;
+  estaba diseñada para Proxmox, por lo que hay que adaptar sus pasos al destino
+  EC2 antes de proponerla.
+
+No es una actividad que se haya confirmado como preparada, probada o publicada
+para el alumnado en EC2: el documento siguiente es un antecedente, no un
+enunciado vigente listo para asignar. La versión y el procedimiento actuales
+deben comprobarse antes de retomarlo. Lo más interesante como ampliación sería
+comparar conectores y flujo de ingesta con dlt, no repetir la carga principal.
 
 **Recursos de la instancia:** verificar CPU, RAM y disco para que no se quede
 corta (referencia: t3.large + 50 GB). Airbyte dispone de un modo de bajos
