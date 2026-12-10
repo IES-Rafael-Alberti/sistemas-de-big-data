@@ -27,8 +27,11 @@ CE. La nota del RA se obtiene de sus CE, no de la media de las unidades.
 - Ocultar el total general o identificarlo como **informativo**.
 - Usar el valor de `ID` como número de identificación del ítem.
 - Tareas y cuestionarios generan su propio ítem: no crear uno manual duplicado.
-- Actividades de ampliación, ejemplos y seguimiento no generan una nota
-  independiente o se excluyen del total.
+- Todas las tareas son evaluables. La escala depende del trabajo: hecho/no hecho
+  solo para acciones triviales; una tarea con pasos, resultado y justificación
+  usa niveles o puntuación que distingan ejecución completa/parcial y calidad de
+  la justificación. Las ampliaciones y seguimientos se evalúan igual, aunque no
+  generen una nota independiente o se excluyan del total.
 - Las tareas cooperativas aportan evidencia de grupo; el CE solo se acredita tras
   revisar contribución, trazabilidad y defensa individual.
 
@@ -88,12 +91,15 @@ autoría que no deben convertirse en una segunda calificación de la práctica.
 
 ## Elementos sin nota independiente
 
-- HDFS/EMR, DynamoDB, Airbyte y AWS Academy son ampliaciones: no se califican
-  mientras no estén validadas sus condiciones de aula.
+- HDFS/EMR, DynamoDB, Airbyte y AWS Academy son ampliaciones: se evalúan
+  siempre con una escala que valore ejecución y justificación, pero no generan
+  una nota independiente en el total mientras no estén validadas sus
+  condiciones de aula. La práctica de HDFS/EMR tiene rúbrica propia para cuando
+  se valide el entorno.
 - Grafana y Kibana son ampliación de UD3; no duplican la evidencia principal de
   visualización de UD4.
 - Labs preparatorios, propuestas de proyecto y seguimientos de fase se integran
-  en el ítem principal de su unidad o quedan sin calificación.
+  en el ítem principal de su unidad o se evalúan sin nota independiente.
 
 ## Orden de montaje en Moodle
 

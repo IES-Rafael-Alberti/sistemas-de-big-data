@@ -2,6 +2,22 @@
 
 Este documento es la **fuente única de seguimiento** para saber qué está terminado, qué queda abierto y qué notas antiguas deben leerse como históricas.
 
+Para la vista corta (qué está dado, qué toca ya, qué queda lejos) está `HORIZONTE.md` en la raíz del módulo.
+
+## Seguimiento inmediato — 09/12/2026
+
+- **Publicado y verificado en Moodle:** Titanic SBD UD02 `511271` y PIA UD03 `511270`, visibles, entrega 02/12 de 15:30 a 17:30 peninsular, sobre 10, hoja sin conexión, rúbricas y plantilla `entrega.md`; PIA incluye el cuaderno 15. El cuestionario 05 es independiente y no se publicó en esta operación.
+- **Avance 03/12:** primera práctica de HDFS completada; la segunda (HDFS + Spark en EMR) quedó parcial y se continúa en la próxima sesión. Incidencia de acceso: el puerto 22 del grupo de seguridad del primario no siempre está abierto; SSM no disponible. DuckDB → Parquet sigue aplazado.
+- **RustFS 1.0.7:** candidato local en lugar de MinIO, no requisito. En manwe se validó Docker y API S3 (bucket, PUT/GET Titanic, SHA-256 coincidente y 403 anónimo); salud de consola OK. Interfaz y puesto de aula sin probar; no desplegado.
+- **Ampliaciones de S3 en Moodle:** carpeta `517815`, oculta al alumnado, con la ampliación Python/Boto3, la guía S3/RustFS/MinIO y el laboratorio de caída de nodos. Sin entrega ni calificación; materiales mantenidos fuera del repositorio público. Antes de abrirlos al alumnado, comprobar el entorno de aula y decidir el formato.
+- **[Práctica de caída de nodos RustFS](../ud02-almacenamiento-ingesta/03-practicas/arranque-ud2/UD2_Practica_RustFS_Alta_Disponibilidad.md), independiente de Titanic:** cuatro contenedores en un equipo, un volumen por nodo y un cliente Boto3 que mide lectura con SHA-256 y escritura por separado. En el ensayo del documento, las dos operaciones funcionaron con cero y un nodo detenido; con dos detenidos se conservó la lectura y la escritura devolvió `503`. Tras reiniciar los nodos, la escritura se recuperó al reintentar. Hubo `503` adicionales en otro ensayo, por lo que la práctica pide observar también tras 30 segundos. No prueba la redundancia del punto de entrada ni la caída de un equipo físico. Preparada y ensayada en el portátil, no impartida ni publicada.
+- **Avance confirmado:** Titanic fase 1 funcionó en AWS el 02/12; no consta el estado de las entregas individuales.
+- **Miércoles 09/12, impartido (confirmación docente):** teoría NoSQL (MongoDB y Cassandra) y [actividad de incidencias del centro](../ud02-almacenamiento-ingesta/03-practicas/arranque-ud2/UD2_Actividad_NoSQL_Incidencias.md) por parejas. Entregas no comprobadas. [Cuestionario NoSQL](../ud02-almacenamiento-ingesta/04-evaluacion/quiz-nosql-mongodb-cassandra.gift) de 10 preguntas preparado, sobre 10, con hoja del alumnado; **no importado en Moodle** y no consta su realización. La carpeta Moodle `449264` contiene material MongoDB anterior, **no** la teoría `004-NoSQL_MongoDB-Cassandra.md`. Ficha en GitHub (`c298e8f`); guion privado `02-GUION_NOSQL_INCIDENCIAS.md`.
+- **Cuestionarios UD02:** en Moodle figuran «Bloques y Réplicas HDFS» y «HDFS en clúster Spark»; no duplicarlos. `quiz-ud2.gift` no aparece como actividad; banco no revisado. Para el cierre, valorar añadir una pregunta aplicada de NoSQL al GIFT general.
+- **Jueves 10/12 (2 h):** 40 min de simulación local de HDFS (`01A-GUION_HDFS.md`, desde el minuto 10) y 80 min para retomar la segunda práctica, Spark + HDFS en EMR (`TareaHDFS.md`), sin repetir la primera práctica real. Orden reversible si AWS está listo al inicio. Comprobar antes el acceso SSH al primario.
+- **Miércoles 16/12 (1 h):** rematar lo que quede pendiente del jueves. DuckDB → Parquet se aplaza a otra sesión.
+- **Material HDFS:** `TareaHDFS.md` contiene la práctica de ficheros (impartida el 03/12) y la segunda práctica por alumno con EMR + Spark, parcialmente impartida. Hay guion docente y GIFT local de bloques/réplicas. No se ha cotejado ese GIFT ni la rúbrica con las actividades que ya existen en Moodle.
+
 ## Lectura rápida
 
 | Bloque | Estado actual | Qué hacer |
@@ -127,7 +143,7 @@ Fuente:
 
 - `00-planificacion/ESTADO_REFORMA_SBD_2026_2027.md`
 - `ud02-almacenamiento-ingesta/05-recursos/practica-herramientas-reales/README.md`
-- `ud02-almacenamiento-ingesta/05-recursos/practica-herramientas-reales/airbyte-comparativa.md`
+- `ud02-almacenamiento-ingesta/90-archivo/airbyte-antiguo/practica-airbyte-gui-proxmox-original.md` (histórico)
 - `ud02-almacenamiento-ingesta/05-recursos/practica-herramientas-reales/aws-ingesta-serverless.md`
 
 ### 5. Sitio público MkDocs
@@ -238,6 +254,10 @@ Cuando aparezca un pendiente nuevo:
 2. [ ] **Infraestructura de ampliaciones:** antes de impartir Airbyte o AWS Academy, validar desde el aula la URL y credenciales de Airbyte, conectividad y conectores de Postgres, y permisos, región y salida Athena de AWS Academy.
 3. [ ] **Cambio de equipo con Unison:** regenerar el sitio en destino con `mkdocs build --strict` después de reconstruir los enlaces simbólicos indicados en este documento.
 4. [x] **UD1 — guion de tercera y cuarta sesiones:** preparado en `ud01-introduccion-big-data/99-profesor/GUION_TERCERA_CLASE_SBD_2026_2027.md`, con el documento puente `UD1_P0_00_Por_que_estadistica.md` como arranque antes de estadística aplicada, cápsula matemática y EDA. Tercera sesión: miércoles, 60 minutos, diseño técnico y enganche estadístico. Cuarta sesión: jueves, 120 minutos, estadística y matemática aplicada. Horario semanal confirmado: 1 hora los miércoles y 2 horas los jueves. PDF Moodle generado y build estricto validado. Mantener la segunda sesión centrada en el caso de comercio y «Big Data en una página».
+5. [x] **UD1 — continuidad tras modelado:** el 18-11-2026 el alumnado trabajó principalmente en terminar los laboratorios P2 y P3. No se confirma la finalización individual ni la impartición completa del guion de EDA preparado.
+6. [x] **UD1 — arquitecturas y Medallion:** ya se vieron en clase, según confirmación del profesor; no planificarlos de nuevo como contenido pendiente.
+7. [x] **UD1 — introducción a ingesta:** el profesor confirma que el 19-11-2026 se utilizaron en clase la ficha `03-practicas/ingesta-datos/UD1_Ingesta_Practica_Aula.md` y `ingesta_clase.zip`, y da por terminado el bloque. El detalle de ejecución por pareja y el canal de publicación no están confirmados. Se comenzará UD2 después de consolidar los cambios entre equipos.
+8. [ ] **UD2 — consolidación tras comparación entre equipos:** preservados sin modificar tres originales de Airbyte en `ud02-almacenamiento-ingesta/90-archivo/airbyte-antiguo/`; añadidas una guía y una práctica dlt independientes, probadas con Conda en `sbd-lab` en el equipo docente y pendientes de probar en aula. Python y CLI DuckDB son de la misma versión y leen la misma base de prueba. No sincronizar en bloque. Recuperados la ficha y el ZIP de ingesta de UD1, usados en clase, y la corrección de las notas. Quedan por revisar la comparativa, la documentación docente del estudio, AWS, las tareas evaluables y los cambios de Kafka/Redpanda en UD3 antes de incorporarlos. No cambiar las entregas ya publicadas.
 
 ## Agenda para la próxima sesión
 
