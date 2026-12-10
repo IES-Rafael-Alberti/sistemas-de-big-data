@@ -1,3 +1,11 @@
+## Día a día (bóveda compartida)
+
+El trabajo diario vive en `../00-dia-a-dia/`, fuera de este repositorio: `HOY.md`, `TAREAS.md`, `POR-DONDE-VAMOS.md`, `DIARIO-2026-11.md` y `CORRECCIONES.md`. Léelo al empezar la sesión y antes de tocar material del módulo.
+
+- Esa carpeta **se sincroniza con Syncthing**, no con Unison: escritorio de casa, móvil y portátil del instituto escriben sobre los mismos ficheros. Verifica lo que guardas, no renombres para ordenar y no borres un `*.sync-conflict-*` sin compararlo antes.
+- Anota allí el avance real (qué se impartió, dónde se quedó el grupo, qué quedó a medias) y marca `TAREAS.md` en el mismo turno.
+- La bóveda lleva solo la línea de estado. El detalle está en `HORIZONTE.md`; si hay contradicción, manda `HORIZONTE.md`.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
