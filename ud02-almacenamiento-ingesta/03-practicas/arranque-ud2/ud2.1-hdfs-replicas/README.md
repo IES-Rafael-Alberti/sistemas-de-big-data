@@ -4,6 +4,7 @@
 
 - `README.md` → este fichero.
 - `simular_replicas.py` → simulador sencillo de distribución de bloques y réplicas. **No necesita un clúster real de Hadoop/HDFS**; sirve para razonar sobre el mismo concepto.
+- [`cuestionario.md`](cuestionario.md) → preguntas de repaso sin respuestas sobre bloques, NameNode/DataNodes, réplicas y pérdida de nodos.
 
 ## Escenario
 

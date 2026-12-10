@@ -1,238 +1,297 @@
-### **Actualización de la Tarea para Trabajar con un Archivo Parquet en HDFS Usando EMR y PySpark**
+# Práctica 1 (hoy): almacenamiento y ciclo de vida de archivos en HDFS con Amazon EMR
 
-#### **Descripción Actualizada**
-En esta actividad, los alumnos cargarán un archivo Parquet en HDFS, configurarán su entorno PySpark y realizarán operaciones básicas en el archivo para familiarizarse con HDFS, EMR y PySpark.
+## Objetivo
 
----
+Cada alumno crea **su propio clúster EMR** en su cuenta de AWS Academy Learner Lab y opera HDFS desde su terminal. El profesor puede proyectar una demostración, pero **no crea ni opera el clúster por ti**: tú lo preparas, lo usas y lo apagas.
 
-### **Pasos Detallados**
+Practicarás el ciclo de vida de un archivo: copiarlo al nodo primario, cargarlo en HDFS, listarlo, inspeccionarlo, copiarlo, moverlo, descargarlo, comprobar su integridad y borrarlo. También observarás sus bloques y réplicas.
 
----
+**Hoy no se envían EMR Steps ni trabajos, no se ejecutan cálculos con Spark y no se utiliza `spark-submit`.**
 
-#### **Paso 1: Subir el Archivo a CloudShell**
-1. Abre **AWS CloudShell** desde la consola de AWS.
-2. Sube el archivo Parquet a CloudShell utilizando la opción **Upload File**.
-3. Confirma que el archivo se haya subido correctamente listando el directorio actual:
+> **Vigencia:** comprobado el 03/12/2026 con la documentación de Learner Lab (actualizada el 24/06/2025) y la consola EMR. La interfaz cambia sin avisar. Si una opción no aparece, mantén estos criterios: 3 instancias `m4.large`, clave `vockey`, roles por defecto y HDFS; anota la diferencia.
+
+## 1. Antes de crear nada
+
+Comprueba:
+
+- [ ] Has iniciado **Start Lab** y queda crédito.
+- [ ] Estás en **`us-east-1`**.
+- [ ] Tienes `labsuser.pem` descargado desde **AWS Details** o disponible en CloudShell.
+- [ ] No tienes otras instancias EC2 encendidas: el límite es **9 instancias** y **32 vCPU**; llegar a 20 desactiva la cuenta y borra los recursos.
+- [ ] Tienes localizado `airline_passenger_satisfaction.parquet` en `ud02-almacenamiento-ingesta/05-recursos/`.
+
+## 2. Crear tu clúster
+
+1. Abre **EMR on EC2** y pulsa **Create cluster**.
+2. Nombre: `sbd-hdfs-<tus-iniciales>`.
+3. **Applications:** **Hadoop no aparece porque es la base y se instala siempre**. Deja sin marcar Spark, Jupyter Enterprise Gateway y Livy. Si la consola te obliga a elegir una aplicación, marca **Spark** y no lo uses hoy: HDFS sigue disponible.
+4. **Instance groups:** usa **`m4.large`** en todos los grupos:
+   - **Primary:** 1 instancia.
+   - **Core:** 2 instancias.
+   - **Task:** 0.
+   - Total: 3 instancias y 6 vCPU.
+5. **EC2 key pair:** `vockey`.
+6. **Service role:** `EMR_DefaultRole` (o `EMR_DefaultRole_V2` si es la que ofrece la consola). **Instance profile:** `EMR_EC2_DefaultRole`.
+7. **Auto Scaling role:** solo si activas escalado automático; en ese caso, `EMR_AutoScaling_DefaultRole`. Con grupos de instancias fijos puedes dejarlo vacío.
+8. Si la creación falla por los logs, desmarca **Publish cluster-specific logs to Amazon S3**.
+9. Pulsa **Create cluster** y espera a **Waiting**. Tarda varios minutos: **mientras aprovisiona, puedes hacer la simulación de la clase**.
+
+> La selección de aplicaciones no se puede cambiar después. Si has tenido que marcar Spark para crear el clúster, no pasa nada: hoy no se usa. Para la práctica 2 se creará otro clúster con Spark seleccionado.
+
+## 3. Abrir SSH y conectar
+
+EMR **no siempre deja abierto el puerto 22**: el grupo de seguridad del primario puede venir sin regla SSH, o reutilizar uno de un clúster anterior. Antes de conectar:
+
+1. Averigua tu IP de salida desde donde vas a conectar:
+
    ```bash
-   ls -la
+   curl -s https://checkip.amazonaws.com
    ```
-   Deberías ver el archivo subido (por ejemplo, `airline_passenger_satisfaction.parquet`).
 
----
+2. En EMR → tu clúster → **Properties** → **EC2 security groups (firewall)** → abre el del **Primary node**.
+3. **Inbound rules → Edit → Add rule:** SSH, TCP **22**, origen `TU_IP/32`. Guarda.
+4. Comprueba el puerto antes de SSH:
 
-#### **Paso 2: Transferir el Archivo al Nodo Maestro de EMR**
-1. Identifica la clave privada que usaste para crear tu clúster EMR (por ejemplo, `vockey.pem`) y verifica que esté disponible en CloudShell.
-2. Usa `scp` para transferir el archivo desde CloudShell al nodo maestro del clúster EMR:
    ```bash
-   scp -i ~/vockey.pem airline_passenger_satisfaction.parquet hadoop@<Master-Public-DNS>:/home/hadoop/
+   nc -vz <DNS-publico-de-tu-primario> 22
    ```
-   Reemplaza `<Master-Public-DNS>` con la dirección pública del nodo maestro del clúster EMR (disponible en la consola de EMR bajo "Cluster Details").
+
+   Debe responder `succeeded` u `open`. Si sigue en timeout, revisa la NACL de la subred y su ruta al *internet gateway*.
+
+Si usas CloudShell, la IP del paso 1 es la de CloudShell, no la de tu portátil; cambia entre sesiones. No abras el 22 a `0.0.0.0/0`, ni siquiera temporalmente.
+
+En **CloudShell** (`us-east-1`), la clave ya está disponible:
+
+```bash
+chmod 400 ~/.ssh/labsuser.pem
+scp -i ~/.ssh/labsuser.pem <ruta-local>/airline_passenger_satisfaction.parquet \
+  hadoop@<DNS-publico-de-tu-primario>:/home/hadoop/
+ssh -i ~/.ssh/labsuser.pem hadoop@<DNS-publico-de-tu-primario>
+```
+
+El usuario del nodo primario es **`hadoop`**. Comprueba el archivo:
+
+```bash
+ls -lh /home/hadoop/airline_passenger_satisfaction.parquet
+```
+
+## 4. Cargar el archivo en HDFS
+
+Usa un directorio con tus iniciales para no mezclarlo con otros:
+
+```bash
+hdfs dfs -mkdir -p /user/hadoop/practica-hdfs-<iniciales>
+hdfs dfs -put /home/hadoop/airline_passenger_satisfaction.parquet \
+  /user/hadoop/practica-hdfs-<iniciales>/
+hdfs dfs -ls -h /user/hadoop/practica-hdfs-<iniciales>
+hdfs dfs -stat '%n | %b bytes | %y' \
+  /user/hadoop/practica-hdfs-<iniciales>/airline_passenger_satisfaction.parquet
+hdfs dfs -du -h /user/hadoop/practica-hdfs-<iniciales>
+```
+
+No confundas el disco local de Linux (`ls`) con HDFS (`hdfs dfs -ls`).
+
+## 5. Bloques, réplicas y ubicaciones
+
+Con dos nodos core, solicita dos réplicas para este archivo y espera a que HDFS las coloque:
+
+```bash
+hdfs dfs -setrep -w 2 \
+  /user/hadoop/practica-hdfs-<iniciales>/airline_passenger_satisfaction.parquet
+```
+
+Consulta **en solo lectura**:
+
+```bash
+hdfs fsck /user/hadoop/practica-hdfs-<iniciales>/airline_passenger_satisfaction.parquet \
+  -files -blocks -locations
+```
+
+Identifica:
+
+- Número de bloques lógicos y tamaño.
+- Factor de replicación observado.
+- Nodos donde está cada réplica.
+
+El Parquet ocupa unos **2,1 MiB**: con un bloque de 128 MiB cabe en **un único bloque**. Compruébalo en la salida; no inventes réplicas ni ubicaciones. El archivo de 400 MiB del simulador sí tiene **cuatro bloques**: esa es la diferencia entre el modelo de papel y este archivo pequeño.
+
+## 6. Copiar, mover y descargar
+
+```bash
+hdfs dfs -cp \
+  /user/hadoop/practica-hdfs-<iniciales>/airline_passenger_satisfaction.parquet \
+  /user/hadoop/practica-hdfs-<iniciales>/copia.parquet
+hdfs dfs -mv \
+  /user/hadoop/practica-hdfs-<iniciales>/copia.parquet \
+  /user/hadoop/practica-hdfs-<iniciales>/copia-movida.parquet
+mkdir -p /home/hadoop/descargas
+hdfs dfs -get \
+  /user/hadoop/practica-hdfs-<iniciales>/airline_passenger_satisfaction.parquet \
+  /home/hadoop/descargas/
+sha256sum /home/hadoop/airline_passenger_satisfaction.parquet \
+  /home/hadoop/descargas/airline_passenger_satisfaction.parquet
+```
+
+Las dos huellas deben coincidir. Parquet es binario: no uses `cat` para volcarlo entero.
+
+## 7. Evidencias y cierre
+
+Guarda:
+
+1. `hdfs dfs -ls -h` tras la carga.
+2. `hdfs fsck ... -files -blocks -locations` y su interpretación.
+3. Los listados de copia y movimiento.
+4. Las dos huellas SHA-256.
+
+Después, borra tu directorio y los archivos locales:
+
+```bash
+hdfs dfs -rm -r /user/hadoop/practica-hdfs-<iniciales>
+rm -f /home/hadoop/airline_passenger_satisfaction.parquet
+rm -rf /home/hadoop/descargas
+```
+
+Y, sin dejarlo para el final:
+
+1. `exit` para cerrar SSH.
+2. En EMR, **Terminate** tu clúster y espera a `Terminated`.
+3. Comprueba en EC2 que no quedan instancias ni volúmenes EBS.
+4. Pulsa **End Lab**.
+
+> HDFS es efímero: al terminar el clúster se pierden sus datos. Guarda antes las evidencias.
+
+## 8. Si algo falla
+
+- **No aparece `Waiting`:** revisa la consola de EMR y los límites; no crees un segundo clúster.
+- **SSH rechazado:** comprueba que usas `hadoop@`, la clave `vockey` y el DNS del primario.
+- **`setrep` no termina:** registra la salida y avisa; no añadas nodos.
+- **Sin crédito o permisos:** documenta la incidencia y apóyate en la demostración; no inventes resultados.
+
+Evaluación: [`UD2_Rubrica_Practica_HDFS_EMR.md`](../../../04-evaluacion/UD2_Rubrica_Practica_HDFS_EMR.md). La nota combina práctica (7), cuestionario (2) y observación en aula (1).
 
 ---
 
-#### **Paso 3: Subir el Archivo a HDFS**
-1. Conéctate al nodo maestro del clúster EMR usando SSH:
-   ```bash
-   ssh -i ~/vockey.pem hadoop@<Master-Public-DNS>
-   ```
-2. Verifica que el archivo esté en el nodo maestro:
-   ```bash
-   ls -l /home/hadoop/
-   ```
-3. Crea un directorio en HDFS para almacenar el archivo:
-   ```bash
-   hdfs dfs -mkdir -p /user/data/
-   ```
-4. Sube el archivo a HDFS:
-   ```bash
-   hdfs dfs -put /home/hadoop/airline_passenger_satisfaction.parquet /user/data/
-   ```
-5. Verifica que el archivo se haya subido correctamente:
-   ```bash
-   hdfs dfs -ls /user/data/
-   ```
+# Práctica 2 (sesión posterior): HDFS y Spark en EMR, con tu propia cuenta
 
----
+> **No se hace en la sesión de hoy.** Esta parte se trabaja cuando el profesor la anuncie. Aquí sí se crea un clúster por alumno y sí se ejecuta un cálculo con Spark. Hasta entonces, no crees recursos ni lances `spark-submit`.
 
-#### **Paso 4: Configurar PySpark en el Nodo Maestro**
-1. Instala PySpark si no está instalado:
-   ```bash
-   sudo pip3 install pyspark
-   ```
-   **Nota:** Si ves advertencias sobre la instalación como root, considera usar un entorno virtual:
-   ```bash
-   python3 -m venv pyspark-env
-   source pyspark-env/bin/activate
-   pip install pyspark
-   ```
-2. Confirma que PySpark está instalado ejecutando:
-   ```bash
-   pyspark --version
-   ```
+Cada alumno trabaja con su propia cuenta de AWS Academy Learner Lab. Se crea **un clúster por alumno**, con la aplicación **Spark** seleccionada al crearlo: las aplicaciones de EMR no se pueden añadir después.
 
----
+Evaluación: [`UD2_Rubrica_Practica_HDFS_EMR.md`](../../../04-evaluacion/UD2_Rubrica_Practica_HDFS_EMR.md). La nota combina práctica (7), cuestionario (2) y observación en aula (1).
 
-#### **Paso 5: Crear un Script PySpark**
-1. Crea un archivo Python llamado `pruebaSpar.py` en el nodo maestro:
-   ```bash
-   nano pruebaSpar.py
-   ```
-2. Escribe el siguiente código en el archivo:
-   ```python
-   from pyspark.sql import SparkSession
+## Límites del laboratorio que debes respetar
 
-   # Crear una sesión Spark
-   spark = SparkSession.builder.appName("LeerParquet").getOrCreate()
+| Recurso | Límite |
+|---|---|
+| Instancias EC2 simultáneas | 9 por región |
+| vCPU simultáneas | 32 por región |
+| Instancias simultáneas (aviso grave) | 20: desactiva la cuenta y borra los recursos |
+| Volumen EBS | 100 GB; `gp2`, `gp3` o `sc1` |
+| Tipos de instancia | `nano`, `micro`, `small`, `medium`, `large`; `m4.large` es la recomendación del laboratorio |
+| Región | `us-east-1` o `us-west-2`; `vockey` solo existe en `us-east-1` |
 
-   # Leer el archivo Parquet desde HDFS
-   df = spark.read.parquet("hdfs:///user/data/airline_passenger_satisfaction.parquet")
+Con 3 instancias `m4.large` usas 6 vCPU: queda margen, pero no dejes otros recursos encendidos.
 
-   # Mostrar el esquema y las primeras filas
-   df.printSchema()
-   df.show()
-   ```
+## 1. Crear el clúster con Spark
 
-3. Guarda y cierra el archivo (`Ctrl+O`, `Enter`, `Ctrl+X`).
+1. Inicia el laboratorio y abre la consola de **EMR on EC2**.
+2. **Create cluster** y asigna un nombre, por ejemplo `sbd-hdfs-spark`.
+3. En **Applications**, selecciona **Spark**. Hadoop/HDFS se instala con él.
+4. En **Instance groups**, usa **`m4.large`** en todos los grupos. Configuración mínima:
+   - **Primary:** 1 instancia.
+   - **Core:** 1 instancia.
+   - **Task:** 1 instancia (opcional; no almacena HDFS).
+   - Total: 2 o 3 instancias.
+5. En **Security configuration and permissions**:
+   - **EC2 key pair:** `vockey`.
+   - **Service role:** `EMR_DefaultRole`.
+   - **IAM role for instance profile:** `EMR_EC2_DefaultRole`.
+6. Si la creación falla por los logs en S3, desmarca **Publish cluster-specific logs to Amazon S3**.
+7. Crea el clúster y espera a **Waiting**. Con 1 nodo core, la replicación de HDFS será **1**; si necesitas dos réplicas, usa 2 nodos core y ningún task.
 
----
+> **El clúster no sobrevive al final de la sesión.** Al terminar el laboratorio, sus instancias se detienen y EMR no puede reanudarse. Guarda lo que necesites en S3 antes de cerrar.
 
-#### **Paso 6: Ejecutar el Script PySpark**
-1. Ejecuta el script usando `spark-submit`:
-   ```bash
-   spark-submit pruebaSpar.py
-   ```
-2. Observa la salida en la terminal. Deberías ver el esquema del archivo y las primeras filas del DataFrame.
+## 2. Abrir SSH, conectar y preparar el archivo
 
----
+Abre el puerto **22** del grupo de seguridad del **Primary node** para tu IP actual (`curl -s https://checkip.amazonaws.com` → `TU_IP/32`) y comprueba con `nc -vz <DNS-primario> 22`. EMR no siempre crea esa regla; si el puerto no responde, SSH dará *timeout* aunque la clave sea correcta.
 
-### **Notas Adicionales**
-1. **Errores Comunes:**
-   - Si aparece `PATH_NOT_FOUND`, asegúrate de que la ruta al archivo en HDFS sea correcta y de que el archivo esté en el directorio `/user/data/`.
-   - Si recibes un error `Permission denied`, verifica los permisos del archivo en CloudShell y en HDFS.
+En **CloudShell** (`us-east-1`), la clave ya está disponible:
 
-2. **Depuración:**
-   - Para verificar la conexión con HDFS, usa:
-     ```python
-     spark.sparkContext._jvm.org.apache.hadoop.fs.FileSystem.get(
-         spark._jsc.hadoopConfiguration()
-     ).listStatus(spark._jvm.org.apache.hadoop.fs.Path("/user/data"))
-     ```
+```bash
+chmod 400 ~/.ssh/labsuser.pem
+scp -i ~/.ssh/labsuser.pem \
+  <ruta-local>/airline_passenger_satisfaction.parquet \
+  hadoop@<DNS-publico-nodo-principal>:/home/hadoop/
+ssh -i ~/.ssh/labsuser.pem hadoop@<DNS-publico-nodo-principal>
+```
 
-3. **Limpieza:**
-   - Después de completar la actividad, puedes eliminar el archivo de HDFS para liberar espacio:
-     ```bash
-     hdfs dfs -rm /user/data/airline_passenger_satisfaction.parquet
-     ```
+El usuario de conexión del nodo primario es **`hadoop`**. Comprueba las versiones incluidas por EMR; no instales PySpark:
 
----
+```bash
+spark-submit --version
+```
 
-### **Resultados Esperados**
-Al finalizar esta actividad,  habremos aprendido a:
-- Subir un archivo Parquet desde CloudShell a HDFS.
-- Configurar y usar PySpark en un clúster EMR.
-- Realizar operaciones básicas en un DataFrame de PySpark.
+## 3. Cargar el archivo en HDFS
 
+```bash
+hdfs dfs -mkdir -p /user/hadoop/practica-spark
+hdfs dfs -put /home/hadoop/airline_passenger_satisfaction.parquet \
+  /user/hadoop/practica-spark/
+hdfs dfs -ls -h /user/hadoop/practica-spark
+hdfs fsck /user/hadoop/practica-spark/airline_passenger_satisfaction.parquet \
+  -files -blocks -locations
+```
 
-## Parte 2
-### **Actualización de la Tarea: Cargar Datos desde un Bucket S3 a PySpark**
+Observa el bloque y sus réplicas reales. Con un solo nodo core verás **una**; es una diferencia esperada frente al modelo de tres réplicas de la simulación.
 
-Además de trabajar con datos en HDFS, esta sección guía a los alumnos para cargar datos almacenados en un bucket S3 directamente en PySpark. Esta actividad complementa el uso de HDFS y demuestra cómo integrar S3 en los flujos de trabajo de Big Data.
+## 4. Leer el Parquet con Spark
 
----
+Crea `pruebaSpark.py` en el nodo primario:
 
-### **Pasos para Cargar Datos desde un Bucket S3**
+```python
+from pyspark.sql import SparkSession
 
----
+spark = SparkSession.builder.appName("LeerParquet").getOrCreate()
 
-#### **Paso 1: Crear y Configurar el Bucket S3**
-1. **Crear un Bucket S3:**
-   - En la consola de AWS, navega a **S3** y haz clic en **Create bucket**.
-   - Asigna un nombre único al bucket (por ejemplo, `airline-data-bucket`) y selecciona una región cercana.
-   - Configura las opciones predeterminadas y crea el bucket.
+df = spark.read.parquet(
+    "hdfs:///user/hadoop/practica-spark/airline_passenger_satisfaction.parquet"
+)
 
-2. **Subir el Archivo Parquet:**
-   - Abre tu bucket en la consola S3.
-   - Haz clic en **Upload** y selecciona el archivo `airline_passenger_satisfaction.parquet`.
-   - Completa el proceso de subida.
+df.printSchema()
+print("Filas:", df.count())
+df.show(5)
+```
 
-3. **Obtener la Ruta del Archivo:**
-   - Navega al archivo en el bucket, haz clic en él y copia su URL completa (por ejemplo: `s3://airline-data-bucket/airline_passenger_satisfaction.parquet`).
+`printSchema()` solo muestra metadatos, pero **`count()` y `show()` son acciones**: lanzan trabajos Spark y leen datos de forma distribuida. Aquí empieza el cálculo, que no formaba parte de la práctica de almacenamiento.
 
----
+Ejecuta:
 
-#### **Paso 2: Configurar las Credenciales de AWS**
-PySpark necesita acceso a las credenciales de AWS para leer datos desde S3. Sigue estos pasos:
+```bash
+spark-submit pruebaSpark.py
+```
 
-1. **Verifica las Credenciales IAM:**
-   - Asegúrate de que el rol IAM asociado con el clúster EMR tenga permisos para acceder a S3. Este rol debe incluir al menos el permiso `AmazonS3ReadOnlyAccess`.
+Debes ver el esquema, el número de filas y cinco filas. Si aparece un error de ruta, compruébala antes con `hdfs dfs -ls`; no reinstales Spark.
 
-2. **Configura las Credenciales Manualmente (Opcional):**
-   - Si es necesario, crea un archivo de credenciales AWS en el nodo maestro:
-     ```bash
-     nano ~/.aws/credentials
-     ```
-     Añade las credenciales de acceso:
-     ```plaintext
-     [default]
-     aws_access_key_id=YOUR_ACCESS_KEY
-     aws_secret_access_key=YOUR_SECRET_KEY
-     ```
-   - Guarda y cierra el archivo (`Ctrl+O`, `Enter`, `Ctrl+X`).
+## 5. Conservar resultados y cerrar
 
----
+HDFS y el clúster son efímeros. Si necesitas conservar la salida, escríbela en S3 con el rol del clúster (sin credenciales manuales):
 
-#### **Paso 3: Modificar el Script PySpark para Leer desde S3**
-1. Abre el archivo Python `pruebaSpar.py` que creaste anteriormente:
-   ```bash
-   nano pruebaSpar.py
-   ```
-2. Modifica el script para incluir la carga desde S3:
-   ```python
-   from pyspark.sql import SparkSession
+```python
+df.write.mode("overwrite").parquet("s3://<bucket-autorizado>/sbd/spark-salida/")
+```
 
-   # Crear una sesión Spark
-   spark = SparkSession.builder \
-       .appName("LeerParquetDesdeS3") \
-       .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem") \
-       .config("spark.hadoop.fs.s3a.aws.credentials.provider", "com.amazonaws.auth.DefaultAWSCredentialsProviderChain") \
-       .getOrCreate()
+Después, sin dejarlo para el final:
 
-   # Leer el archivo Parquet desde S3
-   s3_path = "s3a://airline-data-bucket/airline_passenger_satisfaction.parquet"
-   df = spark.read.parquet(s3_path)
+1. `exit` para cerrar SSH.
+2. En EMR, **Terminate** el clúster y espera a `Terminated`.
+3. Comprueba en EC2 que no quedan instancias ni volúmenes EBS de la práctica.
+4. Pulsa **End Lab**.
 
-   # Mostrar el esquema y las primeras filas
-   df.printSchema()
-   df.show()
-   ```
-3. Guarda y cierra el archivo (`Ctrl+O`, `Enter`, `Ctrl+X`).
+## Evidencias para la entrega
 
----
+1. Captura del clúster en estado **Waiting**, con las aplicaciones y los tipos de instancia.
+2. Salida de `hdfs dfs -ls -h` y de `hdfs fsck ... -files -blocks -locations`.
+3. Salida de `spark-submit pruebaSpark.py` con esquema, recuento y filas.
+4. Confirmación de que el clúster quedó **Terminated** y el laboratorio cerrado.
 
-#### **Paso 4: Ejecutar el Script**
-1. Ejecuta el script con `spark-submit`:
-   ```bash
-   spark-submit pruebaSpar.py
-   ```
-2. Verifica que el archivo se haya cargado correctamente desde S3. Deberías ver el esquema del archivo y las primeras filas en la salida.
-
----
-
-### **Notas Adicionales**
-1. **Protocolo `s3a`:**
-   - Usa el prefijo `s3a://` para indicar que estás accediendo a S3 usando el conector `S3A`, diseñado para trabajar con grandes volúmenes de datos.
-
-2. **Errores Comunes y Soluciones:**
-   - **`java.lang.NoClassDefFoundError`:** Asegúrate de que el conector `s3a` está incluido en la configuración de Spark. En EMR, esto suele estar preconfigurado.
-   - **Permisos de S3:** Si recibes un error relacionado con permisos, verifica que el rol IAM tenga acceso al bucket S3 y al archivo.
-
-3. **Limpiar los Datos en S3:**
-   - Después de completar la actividad, puedes eliminar el archivo o el bucket desde la consola de S3 para evitar costos innecesarios.
-
----
-
-### **Resultados Esperados**
-Al completar esta actividad,  habremos aprendido a:
-- Configurar y trabajar con S3 como sistema de almacenamiento en la nube.
-- Cargar datos directamente desde un bucket S3 a PySpark.
-- Comparar el flujo de datos entre HDFS y S3.
+No incluyas claves, credenciales ni capturas de la consola de AWS Details.

@@ -49,4 +49,4 @@ El script propone cambiar el umbral de 500 ms a **300 ms**.
 
 ## Pregunta de reflexión
 
-¿Cuál es un sistema de ficheros distribuido y cuál un formato de archivo: HDFS o Parquet? ¿Podrías guardar el mismo `.parquet` en local y en HDFS? Justifica tu respuesta. No hay entrega evaluable.
+¿Cuál es un sistema de ficheros distribuido y cuál un formato de archivo: HDFS o Parquet? ¿Podrías guardar el mismo `.parquet` en local y en HDFS? Justifica tu respuesta: se evalúa la justificación.
