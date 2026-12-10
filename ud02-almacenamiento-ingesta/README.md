@@ -5,7 +5,7 @@
 | Sección | Uso | Nº archivos |
 | ------- | --- | ----------: |
 | `01-teoria/` | Fuentes editables y apuntes principales. | 41 |
-| `02-ejemplos/` | Notebooks, scripts y ejemplos no evaluables. | 1 |
+| `02-ejemplos/` | Notebooks, scripts y ejemplos de apoyo, sin tarea asociada. | 1 |
 | `03-practicas/` | Guiones de laboratorio y prácticas de aula. | 37 |
 | `04-evaluacion/` | Enunciados evaluables, rúbricas y documentos de entrega. | 5 |
 | `05-recursos/` | Datasets, imágenes, plantillas, ZIPs docentes y dependencias. | 9 |
@@ -34,14 +34,14 @@ Ver `00-planificacion/matriz_ra_ce_materiales.md` para el detalle completo.
 | Fase | Material | Evidencia esperada |
 | ---- | -------- | ------------------ |
 | 1. Entender el problema | `01-teoria/UD2_01_Problema_y_arquitectura.md` | Diagrama o explicación de fuentes, destino, frecuencia y restricciones. |
-| 2. Probar una mini-ingesta | `01-teoria/UD2_02_Ingesta_scripts_y_Airbyte.md` | CSV/JSON pequeño convertido a Parquet con nombres deterministas. |
+| 2. Probar una mini-ingesta | `01-teoria/UD2_02_Ingesta_con_scripts_y_dlt.md` y `03-practicas/ingesta-dlt/README.md` | Primera carga local con dlt y comprobación; pendiente de prueba en aula. |
 | 3. Integrar y medir calidad | `01-teoria/UD2_03_Integracion_y_calidad_incremental.md` | Join, reglas de calidad, linaje e idempotencia. |
 | 4. Aplicar RGPD y seguridad | `01-teoria/UD2_04_RGPD_y_seguridad.md` | `README_RGPD.md` o checklist completada. |
 | 5. Construir la práctica completa | `03-practicas/UD2_Practica_Local_Medallion_Parquet_DuckDB_Spark.md` | Pipeline raw → Bronze → Silver → Gold reproducible. |
 | 6. Justificar decisiones | `04-evaluacion/UD2_Actividad_Matriz_Coste_Calidad_Viabilidad.md` | Comparativa coste/calidad/viabilidad entre alternativas. |
 | 7. Entregar Medallion | `04-evaluacion/UD2_Practica_Medallion_Entrega_y_Rubrica.md` | Evidencias, memoria y rúbrica específica de la práctica. |
 
-La ruta principal de SBD debe poder completarse en local con Python, DuckDB y Parquet. Airbyte y AWS Academy quedan como ampliación si la infraestructura está disponible.
+La ruta principal de SBD debe poder completarse en local con Python, dlt, DuckDB y Parquet. El material anterior de Airbyte se conserva en el archivo histórico; AWS Academy queda como ampliación si la infraestructura está disponible.
 
 ## Regla transversal desde UD2 — RGPD y anonimización
 
@@ -80,22 +80,21 @@ Cubre **RA1.g** de forma explícita.
 - Ruta B: **Python + DuckDB** para integración sin herramienta ELT externa.
 - `05-recursos/dlt-ingesta-pipeline/pipeline_ingesta_dlt.py` — pipeline de ejemplo sobre los datos Medallion.
 
-**Decisión docente**: dlt es la ruta principal porque es Python-nativo,
-ligero, reproducible y no depende de un servidor. Airbyte queda como
-ampliación si el servidor Proxmox con Airbyte está disponible.
+**Orientación docente:** dlt es la ruta principal, con una primera práctica
+independiente pendiente de validación. La práctica anterior de Airbyte se
+conserva como histórico, sin descartar una comparación conceptual.
 
-## Material optativo — Herramientas reales: Airbyte + AWS Academy
+## Herramientas reales e histórico
 
 - `05-recursos/practica-herramientas-reales/README.md` — visión general y notas de montaje.
-- `05-recursos/practica-herramientas-reales/airbyte-comparativa.md` — práctica Airbyte GUI si hay servidor Proxmox preparado.
+- `90-archivo/airbyte-antiguo/practica-airbyte-gui-proxmox-original.md` — práctica Airbyte GUI conservada como histórico.
 - `05-recursos/practica-herramientas-reales/aws-ingesta-serverless.md` — práctica AWS Academy con S3 + Glue Crawler + Athena.
 
 Uso previsto:
 
 1. Primero el alumnado hace la práctica principal con **dlt**.
-2. Después, si la infraestructura está disponible, compara el mismo flujo con:
-   - **Airbyte**: herramienta ELT real con interfaz gráfica.
-   - **AWS Academy**: enfoque serverless, datos en S3 catalogados con Glue y consultados con Athena.
+2. Después, si procede, compara herramientas ELT y usa **AWS Academy** como
+   ampliación si la infraestructura está disponible.
 3. La comparación cubre **RA1.f**, **RA1.g**, **RA3.a** y **RA3.b**.
 
 Pendiente docente para verano:
