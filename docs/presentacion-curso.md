@@ -42,7 +42,7 @@ No basta con obtener una gráfica o ejecutar un notebook. Deberás justificar la
 | UD5. Spark MLlib | Preparación de datos, pipelines de ML, métricas y valoración de modelos. |
 | UD6. Proyecto integrador | Sistema de datos completo, documentación, defensa y coordinación con Big Data Aplicado y PIA. |
 
-El calendario y los plazos concretos se publicarán en Moodle. Las ampliaciones que dependan de infraestructura externa, como Airbyte o AWS Academy, no sustituirán las prácticas principales realizadas con herramientas locales.
+El calendario y los plazos concretos se publicarán en Moodle. Las ampliaciones que dependan de infraestructura externa, como AWS Academy, no sustituirán las prácticas principales realizadas con herramientas locales.
 
 La estadística aplicada no es un añadido opcional: la necesitaremos para leer
 distribuciones y gráficos, interpretar medidas, reconocer valores atípicos y
