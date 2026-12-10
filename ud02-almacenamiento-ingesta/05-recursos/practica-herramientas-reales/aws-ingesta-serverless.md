@@ -9,7 +9,7 @@
 > **Prerrequisito**: Tener la práctica Ruta A (dlt) completada.
 >
 > **Importante**: AWS Academy debe estar activo y los servicios validados por el
-> docente. Esta práctica no es evaluable.
+> docente. Esta práctica es evaluable: propuesta de escala sobre 10, pendiente de validación docente (10 = completo y justificado; 5 = parcial; 1 = no realizado), sin nota independiente.
 
 ---
 

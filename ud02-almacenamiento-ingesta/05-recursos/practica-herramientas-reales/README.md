@@ -1,10 +1,17 @@
 # Práctica "Herramientas reales": Airbyte + AWS Academy
 
+> **Nota de transición:** la práctica GUI de Airbyte citada a continuación se
+> conserva como histórico en
+> `ud02-almacenamiento-ingesta/90-archivo/airbyte-antiguo/practica-airbyte-gui-proxmox-original.md`.
+> Las instrucciones de Airbyte de este documento quedan como referencia, no
+> forman parte de la ruta principal. AWS se revisará por separado.
+
 > **Propósito**: Contraste curricular — los mismos conceptos ELT que ya practicaron con dlt,
-> ahora con herramientas del mundo real. Optativo, no evaluable.
+> ahora con herramientas del mundo real. Optativo pero evaluable: propuesta de escala sobre 10, pendiente de validación docente (10 = completo y justificado; 5 = parcial; 1 = no realizado), sin nota independiente.
 >
-> Docente: Airbyte se asume ya instalado en un servidor Proxmox. Antes de
+> Docente: Airbyte se asume ya instalado en un servidor (EC2). Antes de
 > impartir UD2 solo hay que validar acceso, conectores y destino Postgres.
+> (Proxmox queda descartado: sin mantenimiento y no usado para cargas tan pesadas.)
 > AWS Academy se deja preparado, aunque su ejecución dependerá de permisos y
 > disponibilidad del laboratorio.
 
@@ -14,16 +21,23 @@
 
 | Documento | Contenido |
 |-----------|-----------|
-| `airbyte-comparativa.md` | Práctica Airbyte GUI con destino Postgres. Comparación con dlt. |
+| `90-archivo/airbyte-antiguo/practica-airbyte-gui-proxmox-original.md` | Práctica Airbyte GUI conservada como histórico. |
 | `aws-ingesta-serverless.md` | Práctica AWS S3 + Glue + Athena. Contraste cloud ELT. |
 | `README.md` (este) | Visión general + notas de montaje para el docente. |
 
 ## Prerrequisitos
 
-### Airbyte (servidor Proxmox)
+### Airbyte (servidor EC2)
 
-Airbyte **no se instala durante la práctica**. Se parte de un servidor Proxmox
-ya preparado por el docente o el departamento.
+Airbyte **no se instala durante la práctica**. Se parte de un servidor ya
+preparado por el docente o el departamento (EC2).
+
+> ⚠️ **Versión vigente: Airbyte 2.6**, que se instala con `abctl` (Kubernetes).
+> La guía antigua de Docker Compose con Airbyte 0.50.50 está obsoleta y no es
+> usable (imágenes no disponibles, dependencias rotas). No intentar
+> reproducirla. Para máquinas poco dimensionadas usar
+> `abctl local install --low-resource-mode` (2 CPUs + 8 GB; ajusta peticiones
+> a 0 y desactiva Connector Builder desde abctl v0.26.0). No fiable con 4 GB.
 
 Validación mínima antes de clase:
 
@@ -81,11 +95,33 @@ Configuración recomendada de Postgres:
 
 ---
 
+## Variante EC2 (opcional, ampliación)
+
+Airbyte también se puede desplegar en una instancia EC2 (t3.large, 50 GB) con
+Docker, según las notas de `03-practicas/Tareas/005/_profesor/operativa/ec2-airbyte.txt`.
+**No es la opción recomendada para clase**: Docker en local no es viable (las
+versiones antiguas que funcionaban ya no se encuentran y el instalador oficial
+es para servidor, demasiado pesado para portátiles). Queda como ampliación
+opcional y no obligatoria; se valorará según avance del curso. Lo más
+interesante de Airbyte no es su GUI web, sino la cantidad de conectores
+(orígenes y destinos) que ofrece.
+
+**Recursos de la instancia:** verificar CPU, RAM y disco para que no se quede
+corta (referencia: t3.large + 50 GB). Airbyte dispone de un modo de bajos
+recursos para máquinas poco dimensionadas:
+`abctl local install --low-resource-mode`. Permite funcionar con 2 CPUs y 8 GB
+RAM (frente a 4+ CPUs y 8 GB recomendados para rendimiento óptimo): ajusta las
+peticiones de CPU y memoria de todos los trabajos a 0 y desactiva el
+Connector Builder (inaccesible desde abctl v0.26.0 en este modo). Limitación:
+no es fiable en máquinas de 2 CPUs con solo 4 GB; se recomienda al menos
+8 GB de RAM y no está pensado para cargas de producción intensivas. Revisar
+antes de impartir.
+
 ## Notas de montaje (uso interno del docente)
 
 | Elemento | Estado | Quién |
 |----------|--------|-------|
-| Servidor Proxmox con Airbyte | Supuesto de partida | Docente/departamento |
+| Servidor EC2 con Airbyte | Supuesto de partida | Docente/departamento |
 | Acceso Airbyte probado desde aula | Pendiente | Docente |
 | Postgres destino creado y probado | Pendiente | Docente |
 | AWS Academy labs verificados | Pendiente | Docente |

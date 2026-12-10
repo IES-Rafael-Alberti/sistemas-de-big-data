@@ -14,6 +14,8 @@
 
 Si AWS no está disponible, documenta la incidencia y lo que realmente hayas conseguido hacer; no inventes un bucket, una subida ni una descarga. RustFS solo es alternativa si ya está habilitado y probado por el profesor; identifica claramente que es RustFS y no AWS. En PIA puedes continuar con la copia de respaldo del repositorio tras verificar su huella y documentar la incidencia, sin penalización en PIA por el fallo de AWS. En SBD se valora la evidencia realmente aportada, no operaciones de AWS supuestas.
 
+Si no conoces RustFS, consulta la [guía de Amazon S3, RustFS y MinIO](../../arranque-ud2/UD2_Almacenamiento_Objetos_S3_RustFS_MinIO.md). Docker y Boto3 son una ampliación: **no hace falta instalarlos ni usarlos para esta entrega**.
+
 ## Entrega
 
 En la tarea de SBD entrega **únicamente `entrega.md`** completado. No subas el CSV, credenciales, claves, tokens ni capturas que los contengan. La tarea de PIA se entrega por separado.
