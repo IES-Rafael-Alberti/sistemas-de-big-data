@@ -8,7 +8,7 @@ La **ingesta de datos** es el proceso de **capturar, trasladar y aterrizar** dat
 * Condiciona **costes** (transferencia, almacenamiento, cómputo) y **latencia** (batch vs streaming).
 * Es la base del **linaje** y la **gobernanza** (saber de dónde viene cada dato y con qué reglas llegó).
 
-En UD1 nos quedamos con los **fundamentos**, para que en **UD2** podamos construir pipelines reproducibles (Airbyte, scripts, MinIO/Postgres) con garantías.
+En UD1 nos quedamos con los **fundamentos**, para que en **UD2** podamos construir pipelines reproducibles (scripts, dlt, MinIO/Postgres) con garantías.
 
 ---
 
@@ -190,7 +190,7 @@ df = pd.read_sql(sql, engine)
 * (2) Parquet particionado válido
 * (1) Mini README claro
 
-> Nota: en **UD2** reusaremos este dataset para montar **Airbyte/scripts** y **MinIO/Postgres**, así que **guarda la estructura**.
+> Nota: en **UD2** reusaremos este dataset para montar **scripts y dlt** sobre **MinIO/Postgres**, así que **guarda la estructura**.
 
 ---
 
@@ -200,6 +200,6 @@ df = pd.read_sql(sql, engine)
 * **Plantilla de validación** y **publicación** a Parquet.
 * **Hábitos** de logs/linaje/RGPD para pipelines que crecerán.
 
-En UD2: conectores (Airbyte o scripts), destinos (MinIO/Postgres), *linaje* con diagrama, y **pipeline E2E** replicable.
+En UD2: conectores (scripts y dlt), destinos (MinIO/Postgres), *linaje* con diagrama, y **pipeline E2E** replicable.
 
 ---
