@@ -6,6 +6,21 @@ integración (ver `03-practicas/Tareas/005/00-Integracion_y_calidad/`).
 
 ## Contenido
 
+### Originales conservados antes de preparar la ruta con dlt
+
+Los siguientes archivos se han trasladado **sin modificar su contenido**.
+Se conservan como referencia histórica, fuera de la ruta principal de clase; su
+uso posterior dependerá de los objetivos y de la infraestructura disponible.
+
+| Archivo | Procedencia anterior |
+|---|---|
+| `UD2_02_Ingesta_scripts_y_Airbyte-original.md` | `01-teoria/UD2_02_Ingesta_scripts_y_Airbyte.md` |
+| `005-IntegracionTransferenciaDatos-II_Actividades-abctl-original.md` | `01-teoria/005-IntegracionTransferenciaDatos-II_Actividades.md` |
+| `practica-airbyte-gui-proxmox-original.md` | `05-recursos/practica-herramientas-reales/airbyte-comparativa.md` |
+| `005-IntegracionTransferenciaDatos-original.md` | `01-teoria/005-IntegracionTransferenciaDatos.md`, antes de la revisión selectiva |
+
+### Archivo anterior
+
 | Archivo | Original |
 |---------|----------|
 | `005-IntegracionTransferenciaDatos-II_Actividades.md` | Tasks/005/ (II - Airbyte Cloud) |
