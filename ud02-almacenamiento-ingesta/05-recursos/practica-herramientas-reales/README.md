@@ -115,6 +115,8 @@ principal dlt/Kafka:
   estaba diseñada para Proxmox, por lo que hay que adaptar sus pasos al destino
   EC2 antes de proponerla.
 
+Esta ampliación es individual y solo para quien vaya muy bien y termine pronto;
+no forma parte del recorrido común ni debe retrasar la práctica principal.
 El encargo de preparar y validar esta ampliación está abierto. La instancia de
 referencia (t3.large, 50 GB) y la versión Airbyte 2.6 con `abctl` constan en
 notas docentes, pero no se ha confirmado aquí la creación/prueba de la instancia,
