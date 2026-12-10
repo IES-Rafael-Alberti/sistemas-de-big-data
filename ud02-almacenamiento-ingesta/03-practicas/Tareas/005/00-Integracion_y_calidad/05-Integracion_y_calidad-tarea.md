@@ -22,6 +22,11 @@ header-includes:
 
 # 📝 **UD2 – Práctica de Integración y Calidad Incremental de Datos**
 
+> **Referencia histórica; no utilices sus pasos ni su rúbrica para la entrega.**
+> La tarea vigente tiene dos hitos: [Parte 1: dlt](UD2_Practica_Integracion_Parte1_dlt.md)
+> y [Parte 2: Kafka y CDC](UD2_Practica_Integracion_Parte2_Kafka.md).
+> Conserva los datos y las evidencias del primer hito para continuar en el segundo.
+
 ### *Versión unificada para alumnado*
 
 ### *Rutas A (dlt) y B (Python + DuckDB)*
@@ -306,9 +311,9 @@ dlt soporta PostgreSQL, BigQuery, Snowflake, Databricks y más.
 
 ------------------------------------------------------------------------
 
-# 6. RUTA B – Integración incremental SIN Airbyte
+# 6. RUTA B – Integración incremental con Python y DuckDB
 
-*(Para quien no haya conseguido instalarlo o ejecutarlo)*
+*(Alternativa a la Ruta A con dlt)*
 
 Esta ruta reproduce toda la lógica utilizando únicamente ficheros locales y DuckDB.
 
@@ -461,12 +466,13 @@ Esta práctica reproduce un escenario realista en Big Data:
 
 ### *Ampliación opcional: herramientas del mundo real*
 
-Si quieres ver cómo se hace esto mismo con herramientas que se usan en empresa,
-consultá los materiales en `05-recursos/practica-herramientas-reales/`:
+Para comparar enfoques, consulta los materiales en
+`ud02-almacenamiento-ingesta/05-recursos/practica-herramientas-reales/`:
 
-- **Airbyte**: los mismos datos, desde la interfaz gráfica. Sin instalar nada.
+- **Comparativa dlt, Airbyte y Kafka**: `comparativa-airbyte-dlt-kafka.md`.
+  Es una lectura conceptual; la antigua práctica GUI de Airbyte se conserva en
+  `ud02-almacenamiento-ingesta/90-archivo/airbyte-antiguo/`.
 - **AWS serverless (S3 + Glue + Athena)**: los datos se quedan en un data lake
   y se consultan donde están. Sin pipeline que gestionar.
 
-Ambos son **optativos, no evaluables**, y están pensados para que compares
-enfoques después de tener clara la base con dlt.
+Ambos son **optativos pero evaluables**. Propuesta de escala sobre 10, pendiente de validación docente: 10 = completo y justificado; 5 = parcial o justificación incompleta; 1 = no realizado. Están pensados para que compares enfoques después de tener clara la base con dlt.

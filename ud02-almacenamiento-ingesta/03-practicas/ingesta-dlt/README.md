@@ -1,6 +1,6 @@
 # Práctica de aula · Primera carga con dlt y DuckDB
 
-**Carácter:** formativa, sin entrega ni rúbrica nueva. **Estado:** comprobada
+**Carácter:** formativa y evaluable. Propuesta de escala sobre 10, pendiente de validación docente: 10 = pasos completos y resultado justificado; 5 = parcial; 1 = no realizado. Sin nota nueva en Moodle. **Estado:** comprobada
 en una carpeta temporal con `sbd-lab` en el equipo docente; pendiente de
 comprobar en el entorno del aula.
 

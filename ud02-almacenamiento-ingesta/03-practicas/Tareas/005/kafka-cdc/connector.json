@@ -1,0 +1,21 @@
+{
+  "name": "turismo-ventas",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "lab",
+    "database.password": "local-turismo-lab",
+    "database.dbname": "turismo",
+    "plugin.name": "pgoutput",
+    "slot.name": "turismo_ventas",
+    "publication.name": "turismo_ventas",
+    "publication.autocreate.mode": "disabled",
+    "table.include.list": "public.ventas",
+    "topic.prefix": "turismo",
+    "snapshot.mode": "initial",
+    "decimal.handling.mode": "string",
+    "time.precision.mode": "adaptive",
+    "tombstones.on.delete": "false"
+  }
+}
