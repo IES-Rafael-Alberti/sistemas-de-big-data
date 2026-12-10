@@ -1,231 +1,659 @@
-% Created 2025-01-09 jue 14:07
-% Intended LaTeX compiler: pdflatex
-\documentclass[presentation]{beamer}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{graphicx}
-\usepackage{longtable}
-\usepackage{wrapfig}
-\usepackage{rotating}
-\usepackage[normalem]{ulem}
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{capt-of}
-\usepackage{hyperref}
-\usepackage{minted}
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  ignorenonframetext,
+]{beamer}
+\usepackage{pgfpages}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{caption label separator}{: }
+\setbeamercolor{caption name}{fg=normal text.fg}
+\beamertemplatenavigationsymbolsempty
+% Prevent slide breaks in the middle of a paragraph
+\widowpenalties 1 10000
+\raggedbottom
+\setbeamertemplate{part page}{
+  \centering
+  \begin{beamercolorbox}[sep=16pt,center]{part title}
+    \usebeamerfont{part title}\insertpart\par
+  \end{beamercolorbox}
+}
+\setbeamertemplate{section page}{
+  \centering
+  \begin{beamercolorbox}[sep=12pt,center]{part title}
+    \usebeamerfont{section title}\insertsection\par
+  \end{beamercolorbox}
+}
+\setbeamertemplate{subsection page}{
+  \centering
+  \begin{beamercolorbox}[sep=8pt,center]{part title}
+    \usebeamerfont{subsection title}\insertsubsection\par
+  \end{beamercolorbox}
+}
+\AtBeginPart{
+  \frame{\partpage}
+}
+\AtBeginSection{
+  \ifbibliography
+  \else
+    \frame{\sectionpage}
+  \fi
+}
+\AtBeginSubsection{
+  \frame{\subsectionpage}
+}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\newif\ifbibliography
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
 \usetheme{metropolis}
-\usepackage{adjustbox}
-\usetheme{default}
-\author{Tu Nombre}
-\date{\today{}}
-\title{Herramientas de Integración y Transferencia de Datos}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
 \hypersetup{
- pdfauthor={Tu Nombre},
- pdftitle={Herramientas de Integración y Transferencia de Datos},
- pdfkeywords={},
- pdfsubject={},
- pdfcreator={Emacs 28.1 (Org mode 9.6.17)}, 
- pdflang={English}}
+  pdftitle={Herramientas de Integración y Transferencia de Datos},
+  pdfauthor={José Manuel Sánchez Álvarez},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Herramientas de Integración y Transferencia de Datos}
+\author{José Manuel Sánchez Álvarez}
+\date{2026-12-10}
+
 \begin{document}
+\frame{\titlepage}
 
-\maketitle
+\begin{frame}{Integración y transferencia de datos en Big Data}
+\phantomsection\label{integraciuxf3n-y-transferencia-de-datos-en-big-data}
+La integración y la transferencia son fases críticas de cualquier
+arquitectura Big Data:
 
-\begin{frame}[label={sec:orgb6b4f1b}]{Introducción}
-La transferencia eficiente de datos es crucial en Big Data. Herramientas como:
 \begin{itemize}
-\item \alert{\alert{Apache Sqoop}}: Transferencia de datos estructurados.
-\item \alert{\alert{Apache Flume}}: Ingesta de datos no estructurados.
+\tightlist
+\item
+  Los datos no llegan solos al data lake: hay que traerlos desde
+  múltiples orígenes.
+\item
+  Garantizar que sean \textbf{\textbf{completos, consistentes,
+  actualizados y utilizables}}.
 \end{itemize}
 
 ---
 \end{frame}
 
-\begin{frame}[label={sec:orge5d0d03}]{Apache Sqoop: Transferencia de Datos Estructurados}
-\begin{block}{Características Clave}
+\begin{frame}{¿Qué es integrar datos?}
+\phantomsection\label{quuxe9-es-integrar-datos}
+\begin{itemize}
+\tightlist
+\item
+  Combinar/unificar/reconciliar datos de varias fuentes para obtener una
+  visión coherente.
+\item
+  Fuentes: BD transaccionales, APIs REST, CSV/JSON/Parquet, SaaS, IoT,
+  logs.
+\item
+  No es solo copiar: alinear estructuras, formatos, significados y
+  tiempos.
+\end{itemize}
+
+\begin{block}{Objetivos clave}
+\phantomsection\label{objetivos-clave}
+\begin{itemize}
+\tightlist
+\item
+  Unificar información fragmentada.
+\item
+  Convertir datos heterogéneos a un formato común.
+\item
+  Resolver inconsistencias y duplicados.
+\item
+  Facilitar análisis posteriores (Spark, Pandas, ML).
+\item
+  Mantener una versión actualizada y coherente.
+\end{itemize}
+
+---
+\end{block}
+\end{frame}
+
+\begin{frame}{¿Qué es transferir datos?}
+\phantomsection\label{quuxe9-es-transferir-datos}
+Mover los datos desde su origen hasta donde se almacenan y procesan.
+
+\begin{block}{Modalidades}
+\phantomsection\label{modalidades}
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\textbf{Batch}}: por lotes (cada noche/hora).
+\item
+  \textbf{\textbf{Incremental}}: solo registros nuevos o modificados.
+\item
+  \textbf{\textbf{CDC}}: captura cambios en tiempo (casi) real desde los
+  logs de la BD.
+\item
+  \textbf{\textbf{Streaming}}: flujo constante (logs, métricas, IoT,
+  clics).
+\end{itemize}
+
+---
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Arquitectura general}
+\phantomsection\label{arquitectura-general}
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{Origen de datos (BD, API, SaaS, CSV, IoT)}
+\NormalTok{        │}
+\NormalTok{        ▼}
+\NormalTok{Transferencia / Ingesta (batch, incremental, CDC, streaming)}
+\NormalTok{        │}
+\NormalTok{        ▼}
+\NormalTok{Data Lake / S3 (raw → staged → curated)}
+\NormalTok{        │}
+\NormalTok{        ▼}
+\NormalTok{Procesamiento (Spark, Flink, Pandas, ML)}
+\NormalTok{        │}
+\NormalTok{        ▼}
+\NormalTok{Consumo analítico (dashboards, informes, modelos)}
+\end{Highlighting}
+\end{Shaded}
+
+---
+\end{frame}
+
+\begin{frame}{Retos de la integración y transferencia}
+\phantomsection\label{retos-de-la-integraciuxf3n-y-transferencia}
 \begin{enumerate}
-\item \alert{\alert{Interoperabilidad con Bases de Datos Relacionales}}:
-\begin{itemize}
-\item Compatible con MySQL, PostgreSQL, Oracle, SQL Server, DB2.
-\end{itemize}
-\item \alert{\alert{Transferencia Bidireccional}}:
-\begin{itemize}
-\item Importar datos desde bases de datos hacia Hadoop.
-\item Exportar datos procesados desde Hadoop hacia las bases de datos.
-\end{itemize}
-\item \alert{\alert{Optimización Automática}}:
-\begin{itemize}
-\item Particionamiento de datos para optimizar la transferencia.
-\end{itemize}
-\item \alert{\alert{Compatibilidad con el Ecosistema Hadoop}}:
-\begin{itemize}
-\item Integración con HDFS, Hive, y HBase.
-\end{itemize}
+\tightlist
+\item
+  Heterogeneidad de formatos.
+\item
+  Velocidades distintas.
+\item
+  Volumen elevado.
+\item
+  Consistencia y calidad.
+\item
+  Trazabilidad y auditoría.
+\item
+  Seguridad y privacidad (RGPD).
 \end{enumerate}
-\end{block}
 
-\begin{block}{Ventajas}
+---
+\end{frame}
+
+\begin{frame}{¿Por qué herramientas modernas?}
+\phantomsection\label{por-quuxe9-herramientas-modernas}
 \begin{itemize}
-\item Simplifica la integración de datos estructurados.
-\item Alta escalabilidad y eficiencia.
-\item Compatible con múltiples bases de datos.
+\tightlist
+\item
+  Sqoop y Flume (Hadoop) han quedado obsoletos.
+\item
+  Hoy: plataformas flexibles, pensadas para cloud y streaming.
+\item
+  Tres grandes piezas:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{\textbf{dlt}}: librería Python para pipelines ELT.
+    \textbf{\textbf{Herramienta principal de la práctica local}}.
+  \item
+    \textbf{\textbf{Debezium}}: captura de cambios (CDC).
+  \item
+    \textbf{\textbf{Kafka + Kafka Connect}}: streaming de eventos.
+  \end{itemize}
+\item
+  Airbyte: plataforma conceptual y ampliación voluntaria en EC2.
 \end{itemize}
-\end{block}
 
-\begin{block}{Desventajas}
+---
+\end{frame}
+
+\begin{frame}{PARTE 1 --- Integración local con dlt}
+\phantomsection\label{parte-1-integraciuxf3n-local-con-dlt}
+La práctica principal de UD2. Se trabaja en local con Python, dlt y
+DuckDB, sin infraestructura de servidor.
+
+---
+\end{frame}
+
+\begin{frame}{dlt: ¿qué es?}
+\phantomsection\label{dlt-quuxe9-es}
 \begin{itemize}
-\item No adecuado para flujos en tiempo real.
-\item Limitado a datos estructurados.
+\tightlist
+\item
+  Librería Python open-source para pipelines ELT programáticos.
+\item
+  Se ejecuta localmente; carga desde CSV, JSON, APIs, BDs.
+\item
+  Requisito: `pip install dlt duckdb` (o entorno `sbd-lab`).
 \end{itemize}
-\end{block}
 
-\begin{block}{Casos de Uso}
+---
+\end{frame}
+
+\begin{frame}{dlt: pipeline de ingesta}
+\phantomsection\label{dlt-pipeline-de-ingesta}
 \begin{itemize}
-\item Migración de datos históricos hacia Hadoop.
-\item Integración de datos empresariales.
-\item Exportación de resultados analíticos.
+\tightlist
+\item
+  Recurso decorado con `@dlt.resource(name=\ldots,
+  primary\textsubscript{key}=\ldots)`.
+\item
+  Función generadora que hace `yield` de diccionarios.
+\item
+  Pipeline: `dlt.pipeline(pipeline\textsubscript{name},
+  destination="duckdb", dataset\textsubscript{name}="bronze")`.
+\item
+  `pipeline.run({[}\ldots{]})` ejecuta la carga.
 \end{itemize}
-\end{block}
 
-\begin{block}{Ejemplo Práctico}
+---
+\end{frame}
+
+\begin{frame}{dlt: carga incremental}
+\phantomsection\label{dlt-carga-incremental}
 \begin{itemize}
-\item \alert{\alert{Importar datos desde MySQL a HDFS}}:
-```bash
-sqoop import $\backslash$
-  --connect jdbc:mysql://localhost/database\textsubscript{name} $\backslash$
-  --username user $\backslash$
-  --password password $\backslash$
-  --table table\textsubscript{name} $\backslash$
-  --target-dir /user/hadoop/target\textsubscript{directory}
-```
-\item \alert{\alert{Exportar datos desde HDFS a MySQL}}:
-```bash
-sqoop export $\backslash$
-  --connect jdbc:mysql://localhost/database\textsubscript{name} $\backslash$
-  --username user $\backslash$
-  --password password $\backslash$
-  --table table\textsubscript{name} $\backslash$
-  --export-dir /user/hadoop/source\textsubscript{directory}
-```
+\tightlist
+\item
+  `dlt.sources.incremental("fecha",
+  initial\textsubscript{value}="2000-01-01")`.
+\item
+  Solo carga filas con `fecha \textgreater=
+  last\textsubscript{date}.last\textsubscript{value}`.
+\item
+  Un cursor por fecha no detecta por sí solo correcciones; prueba un
+  delta explícito con merge y clave.
+\end{itemize}
+
+---
+\end{frame}
+
+\begin{frame}{dlt: integración en DuckDB}
+\phantomsection\label{dlt-integraciuxf3n-en-duckdb}
+\begin{itemize}
+\tightlist
+\item
+  `CREATE OR REPLACE TABLE bronze.curated AS SELECT \ldots{} FROM
+  bronze.ventas v LEFT JOIN bronze.reservas r \ldots{} LEFT JOIN
+  bronze.meteo m \ldots`
+\item
+  Agrega ventas y reservas por fecha y zona antes de unir; meteo se une
+  por fecha. Comprueba unicidad y ausencia de fanout.
+\end{itemize}
+
+---
+\end{frame}
+
+\begin{frame}{dlt: reglas de calidad}
+\phantomsection\label{dlt-reglas-de-calidad}
+\begin{itemize}
+\tightlist
+\item
+  Ventana {[}2026-03-01, 2026-04-15), ID único, zona conocida, unidades
+  0-500 e importe positivo; mide rechazos y solapamientos.
+\item
+  Identificar filas incorrectas y estrategias de limpieza.
+\end{itemize}
+
+---
+\end{frame}
+
+\begin{frame}{dlt: idempotencia}
+\phantomsection\label{dlt-idempotencia}
+\begin{itemize}
+\tightlist
+\item
+  La clave y el cursor no garantizan por sí solos evitar duplicados;
+  verifica la reejecución.
+\item
+  Verificar: `SELECT venta\textsubscript{id}, COUNT(\textbf{) \ldots{}
+  HAVING COUNT(}) \textgreater{} 1`.
+\end{itemize}
+
+---
+\end{frame}
+
+\begin{frame}{dlt: ampliación opcional}
+\phantomsection\label{dlt-ampliaciuxf3n-opcional}
+\begin{itemize}
+\tightlist
+\item
+  Cambiar destino a `postgres` (requiere PostgreSQL).
+\item
+  El mismo código, distinto destino: dlt soporta PostgreSQL, BigQuery,
+  Snowflake, Databricks.
+\end{itemize}
+
+---
+\end{frame}
+
+\begin{frame}{PARTE 2 --- Streaming y CDC con Kafka}
+\phantomsection\label{parte-2-streaming-y-cdc-con-kafka}
+Continuación de la unidad: Debezium, Kafka y Kafka Connect.
+
+---
+\end{frame}
+
+\begin{frame}{Debezium: captura de cambios (CDC)}
+\phantomsection\label{debezium-captura-de-cambios-cdc}
+\begin{itemize}
+\tightlist
+\item
+  No basta con copiar la tabla completa periódicamente.
+\item
+  Queremos saber qué filas se insertaron, actualizaron o borraron, en
+  tiempo real.
+\item
+  Se conecta a los logs internos de la BD (binlog, WAL).
+\item
+  Convierte cada cambio en un evento: create / update / delete.
+\item
+  Se despliega con Kafka Connect: cada tabla → topic de Kafka.
+\end{itemize}
+
+\begin{block}{Ejemplo}
+\phantomsection\label{ejemplo}
+\begin{itemize}
+\tightlist
+\item
+  Tabla `pedidos` en PostgreSQL.
+\item
+  Insertar → mensaje en topic `dbserver1.public.pedidos`.
+\item
+  Actualizar → mensaje con `before` y `after`.
+\item
+  Formato:
+  `\{"op":"u","before":\{"id":10,"total":50\},"after":\{"id":10,"total":60\}\}`
 \end{itemize}
 
 ---
 \end{block}
 \end{frame}
 
-\begin{frame}[label={sec:org130638b}]{Apache Flume: Transferencia de Datos No Estructurados}
-\begin{block}{Características Clave}
+\begin{frame}{Kafka: bus de datos en tiempo real}
+\phantomsection\label{kafka-bus-de-datos-en-tiempo-real}
+\begin{itemize}
+\tightlist
+\item
+  Plataforma de streaming distribuida.
+\item
+  Recibe (producers), almacena (topics), sirve (consumers).
+\end{itemize}
+
+\begin{block}{Conceptos básicos}
+\phantomsection\label{conceptos-buxe1sicos}
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\textbf{Topic}}: canal de mensajes (ventas,
+  logs\textsubscript{servidor}).
+\item
+  \textbf{\textbf{Partition}}: subdivisión para paralelizar.
+\item
+  \textbf{\textbf{Producer / Consumer}}: envía / lee.
+\item
+  \textbf{\textbf{Broker}}: servidor Kafka.
+\end{itemize}
+\end{block}
+
+\begin{block}{Kafka Connect}
+\phantomsection\label{kafka-connect}
+\begin{itemize}
+\tightlist
+\item
+  Fuente externa → topic (source).
+\item
+  Topic → sistema externo (sink): S3/RustFS, Elasticsearch, bases SQL.
+\end{itemize}
+
+---
+\end{block}
+\end{frame}
+
+\begin{frame}{RustFS: almacenamiento S3-compatible (opcional, no
+requerido)}
+\phantomsection\label{rustfs-almacenamiento-s3-compatible-opcional-no-requerido}
+\begin{itemize}
+\tightlist
+\item
+  Alternativa open-source y ligera a Amazon S3 (MinIO quedó archivado en
+  2026).
+\item
+  Simular un data lake (RAW / STAGED / CURATED).
+\item
+  Almacenar Parquet, CSV, JSON, logs.
+\item
+  Sin cuenta cloud, un solo contenedor Docker.
+\end{itemize}
+
+---
+\end{frame}
+
+\begin{frame}{ZooKeeper y KRaft}
+\phantomsection\label{zookeeper-y-kraft}
+\begin{itemize}
+\tightlist
+\item
+  Tradicionalmente Kafka dependía de ZooKeeper.
+\item
+  Kafka moderno usa \textbf{\textbf{KRaft}} (sin ZooKeeper).
+\item
+  Apache Kafka 4.0 eliminó el modo ZooKeeper.
+\item
+  En el laboratorio local se usa el Compose de la tarea.
+\end{itemize}
+
+---
+\end{frame}
+
+\begin{frame}[fragile]{Ejemplo: productor Kafka en Python}
+\phantomsection\label{ejemplo-productor-kafka-en-python}
+\begin{Shaded}
+\begin{Highlighting}[]
+\ImportTok{from}\NormalTok{ kafka }\ImportTok{import}\NormalTok{ KafkaProducer}
+\ImportTok{import}\NormalTok{ json}
+\ImportTok{from}\NormalTok{ datetime }\ImportTok{import}\NormalTok{ datetime}
+
+\NormalTok{producer }\OperatorTok{=}\NormalTok{ KafkaProducer(}
+\NormalTok{    bootstrap\_servers}\OperatorTok{=}\StringTok{"localhost:9092"}\NormalTok{,}
+\NormalTok{    value\_serializer}\OperatorTok{=}\KeywordTok{lambda}\NormalTok{ v: json.dumps(v).encode(}\StringTok{"utf{-}8"}\NormalTok{)}
+\NormalTok{)}
+
+\NormalTok{evento }\OperatorTok{=}\NormalTok{ \{}\StringTok{"cliente\_id"}\NormalTok{: }\DecValTok{123}\NormalTok{, }\StringTok{"producto\_id"}\NormalTok{: }\DecValTok{45}\NormalTok{,}
+          \StringTok{"cantidad"}\NormalTok{: }\DecValTok{2}\NormalTok{, }\StringTok{"timestamp"}\NormalTok{: datetime.utcnow().isoformat()\}}
+
+\NormalTok{producer.send(}\StringTok{"ventas"}\NormalTok{, value}\OperatorTok{=}\NormalTok{evento)}
+\NormalTok{producer.flush()}
+\end{Highlighting}
+\end{Shaded}
+
+---
+\end{frame}
+
+\begin{frame}[fragile]{Esquema de integración completo}
+\phantomsection\label{esquema-de-integraciuxf3n-completo}
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{Ejemplo conceptual, no arquitectura obligatoria del laboratorio:}
+\NormalTok{PostgreSQL {-}{-}(dlt batch){-}{-}\textgreater{} RustFS (data lake)}
+\NormalTok{      │}
+\NormalTok{      └─(Debezium CDC){-}{-}\textgreater{} Kafka {-}{-}(Connect sink){-}{-}\textgreater{} RustFS / DW / Elastic}
+\end{Highlighting}
+\end{Shaded}
+
 \begin{enumerate}
-\item \alert{\alert{Ingesta Continua}}:
-\begin{itemize}
-\item Ideal para logs, eventos, y datos en tiempo real.
-\end{itemize}
-\item \alert{\alert{Arquitectura Flexible}}:
-\begin{itemize}
-\item Componentes clave:
-\begin{itemize}
-\item \alert{\alert{Source}}: Captura datos desde logs o eventos.
-\item \alert{\alert{Channel}}: Buffer para garantizar la entrega.
-\item \alert{\alert{Sink}}: Envía los datos al sistema de almacenamiento final.
-\end{itemize}
-\end{itemize}
-\item \alert{\alert{Alta Escalabilidad}}:
-\begin{itemize}
-\item Soporta configuraciones distribuidas.
-\end{itemize}
-\item \alert{\alert{Tolerancia a Fallos}}:
-\begin{itemize}
-\item Garantiza la entrega en caso de fallos.
-\end{itemize}
+\tightlist
+\item
+  dlt copia tablas lentas (maestros, catálogos) a RustFS/S3.
+\item
+  Debezium captura cambios en tablas transaccionales → Kafka.
+\item
+  Kafka Connect vuelca eventos a RustFS/DW/Elastic.
+\item
+  Spark/Flink consumen de Kafka para vistas analíticas o ML.
 \end{enumerate}
-\end{block}
-
-\begin{block}{Ventajas}
-\begin{itemize}
-\item Ideal para flujos en tiempo real.
-\item Arquitectura robusta y escalable.
-\item Compatible con múltiples fuentes y destinos.
-\end{itemize}
-\end{block}
-
-\begin{block}{Desventajas}
-\begin{itemize}
-\item No adecuado para datos estructurados.
-\item Transferencia unidireccional.
-\end{itemize}
-\end{block}
-
-\begin{block}{Casos de Uso}
-\begin{itemize}
-\item Ingesta de logs hacia HDFS.
-\item Flujos de datos IoT.
-\item Captura de eventos en tiempo real.
-\end{itemize}
-\end{block}
-
-\begin{block}{Ejemplo Práctico}
-\begin{itemize}
-\item \alert{\alert{Configurar un flujo de datos de logs a HDFS}}:
-\begin{itemize}
-\item \alert{\alert{Archivo de Configuración (flume.conf):}}
-```properties
-agent.sources = source1
-agent.channels = channel1
-agent.sinks = sink1
-
-agent.sources.source1.type = exec
-agent.sources.source1.command = tail -F /var/log/syslog
-agent.sources.source1.channels = channel1
-
-agent.channels.channel1.type = memory
-agent.channels.channel1.capacity = 1000
-agent.channels.channel1.transactionCapacity = 100
-
-agent.sinks.sink1.type = hdfs
-agent.sinks.sink1.hdfs.path = hdfs://localhost:8020/logs/
-agent.sinks.sink1.hdfs.fileType = DataStream
-```
-\item \alert{\alert{Ejecutar el Agente de Flume}}:
-```bash
-flume-ng agent --conf conf --name agent --conf-file flume.conf
-```
-\end{itemize}
-\end{itemize}
-
----
-\end{block}
-\end{frame}
-
-\begin{frame}[label={sec:org04dd658}]{Comparación: Apache Sqoop vs Apache Flume}
-\begin{LATEX}\centering
-\begin{adjustbox}{width=\linewidth}
-\begin{tabular}{|l|l|l|}
-\hline
-\textbf{Aspecto} & \textbf{Apache Sqoop} & \textbf{Apache Flume} \\
-\hline
-Tipo de Datos    & Datos estructurados (bases de datos). & Datos no estructurados (logs, eventos). \\
-Dirección        & Transferencia bidireccional. & Transferencia unidireccional. \\
-Velocidad        & Procesos por lotes (batch). & Flujos en tiempo real (streaming). \\
-Escalabilidad    & Alta, optimizada para grandes volúmenes. & Alta, optimizada para flujos continuos. \\
-Casos de Uso     & Migración de datos entre bases y Hadoop. & Ingesta de logs, eventos y flujos. \\
-\hline
-\end{tabular}
-\end{adjustbox}
-\end{LATEX}
 
 ---
 \end{frame}
 
-\begin{frame}[label={sec:org7dfc674}]{Conclusión}
+\begin{frame}{Otras herramientas: Airbyte (conceptual / ampliación)}
+\phantomsection\label{otras-herramientas-airbyte-conceptual-ampliaciuxf3n}
 \begin{itemize}
-\item \alert{\alert{Apache Sqoop}}:
-\begin{itemize}
-\item Ideal para datos estructurados y transferencias bidireccionales.
+\tightlist
+\item
+  Plataforma de integración de datos (OSS o Cloud).
+\item
+  Componentes: Source, Destination, Connection.
+\item
+  Caso de uso: PostgreSQL → RustFS/S3 (Parquet), sincronización
+  incremental.
+\item
+  \textbf{\textbf{Ampliación opcional}} (servidor EC2). Destaca por la
+  cantidad de conectores.
+\item
+  La ingesta local de UD2 se hace con \textbf{\textbf{dlt}}, no con
+  Airbyte.
 \end{itemize}
-\item \alert{\alert{Apache Flume}}:
+
+---
+\end{frame}
+
+\begin{frame}{Actividad práctica}
+\phantomsection\label{actividad-pruxe1ctica}
+\begin{block}{Parte 1 --- dlt (local)}
+\phantomsection\label{parte-1-dlt-local}
 \begin{itemize}
-\item Diseñado para flujos en tiempo real y datos no estructurados.
+\tightlist
+\item
+  Carga completa repetida y delta con merge; calidad y agregación sin
+  fanout.
+\item
+  Relevo: snapshot, hashes, SQL, métricas y agregado inicial.
 \end{itemize}
-\item La elección depende del tipo de datos y la necesidad específica del proyecto.
+\end{block}
+
+\begin{block}{Parte 2 --- Kafka (continuación obligatoria)}
+\phantomsection\label{parte-2-kafka-continuaciuxf3n-obligatoria}
+\begin{itemize}
+\tightlist
+\item
+  Reutiliza el relevo; captura cambios reales y persiste el estado del
+  consumidor.
+\item
+  Mismas reglas, ventana, grano y medidas; reconcilia por ID y agregado
+  contra el batch actualizado.
+\item
+  Una bitácora CRISP-DM para los dos hitos: fuentes, decisiones y
+  evidencias.
+\item
+  Airbyte en EC2 es voluntario; RustFS no es requisito.
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Resumen}
+\phantomsection\label{resumen}
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\textbf{Integración}}: unificar datos heterogéneos en una
+  visión coherente.
+\item
+  \textbf{\textbf{Transferencia}}: mover datos al lugar adecuado en el
+  momento adecuado.
+\item
+  \textbf{\textbf{Parte 1 (local)}}: \textbf{\textbf{dlt}} (ingesta ELT,
+  incremental, calidad, idempotencia) + DuckDB.
+\item
+  \textbf{\textbf{Parte 2 (continuación)}}: \textbf{\textbf{Debezium}}
+  (CDC), \textbf{\textbf{Kafka}} (streaming), \textbf{\textbf{Kafka
+  Connect}} y estado persistido del consumidor.
+\item
+  \textbf{\textbf{Ampliación (opcional)}}: \textbf{\textbf{Airbyte}}
+  sobre servidor (EC2). Destaca por la cantidad de conectores.
+\item
+  La elección depende del tipo de datos, la velocidad y la
+  infraestructura disponible.
 \end{itemize}
 \end{frame}
+
 \end{document}

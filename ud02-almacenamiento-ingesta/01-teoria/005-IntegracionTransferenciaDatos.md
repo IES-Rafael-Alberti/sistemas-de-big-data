@@ -1,5 +1,13 @@
-# Herramientas modernas de integración y transferencia de datos: Airbyte, Debezium y Kafka
-## 📘 **Introducción a la integración y transferencia de datos en sistemas Big Data**
+# Herramientas modernas de integración y transferencia de datos: dlt, Debezium y Kafka
+
+> **Alcance de la unidad:** la práctica local de UD2 se hace con **dlt** y
+> **DuckDB** (Parte 1) y, como continuación, con **Kafka**, **Debezium** y
+> **Kafka Connect** (Parte 2). **Airbyte** se presenta como plataforma de
+> integración conceptual y como ampliación opcional sobre servidor (EC2);
+> no forma parte de la ruta principal ni de la práctica local. La infraestructura
+> y los ejemplos de Airbyte no se presuponen disponibles en el aula.
+
+## 📘 Introducción a la integración y transferencia de datos en sistemas Big Data
 
 En cualquier sistema de Big Data, los datos no se encuentran de forma natural dentro del *data lake* o del sistema analítico: deben **llegar desde múltiples orígenes**, a menudo heterogéneos, distribuidos y con distintas velocidades de generación.
 A este proceso global lo llamamos **integración y transferencia de datos**, y constituye una de las fases más críticas de toda arquitectura Big Data.
@@ -14,7 +22,6 @@ implican garantizar que los datos que llegan al sistema son **completos, consist
 La **integración de datos** es el proceso mediante el cual combinamos, unificamos o reconciliamos datos procedentes de varias fuentes con el objetivo de obtener una visión coherente y homogénea.
 
 Las fuentes pueden incluir:
-
 * bases de datos transaccionales (OLTP)
 * APIs REST
 * archivos CSV, JSON, Parquet
@@ -25,23 +32,11 @@ Integrar datos no significa únicamente copiarlos:
 implica **alinear sus estructuras, formatos, significados y tiempos**, y prepararlos para análisis posterior.
 
 ### Objetivos clave de la integración:
-
 * Unificar información fragmentada.
 * Convertir datos heterogéneos en un formato común.
 * Resolver inconsistencias y duplicados.
 * Facilitar análisis posteriores (Spark, Pandas, ML…).
 * Mantener una versión actualizada y coherente de los datos.
-
-### Ejemplo:
-
-Un sistema de ventas puede tener:
-
-* datos transaccionales en PostgreSQL,
-* catálogos de productos en un SaaS externo,
-* analítica web en una API,
-* datos de clientes en otra base de datos.
-
-La integración permite unificarlos en una sola visión o modelo analítico.
 
 ---
 
@@ -52,25 +47,21 @@ La **transferencia de datos** consiste en mover los datos desde su ubicación or
 Esta transferencia puede adoptar varias modalidades:
 
 ### **A) Batch**
-
 * Los datos se copian por lotes (cada noche, cada hora…).
 * Adecuado cuando el tiempo real no es necesario.
 * Ejemplo: exportar cada día la tabla de ventas.
 
 ### **B) Incremental**
-
 * Solo se transfieren los registros nuevos o modificados desde la última sincronización.
 * Reduce costes y volumen de datos.
 * Ejemplo: columnas `updated_at` o `created_at`.
 
 ### **C) CDC (Change Data Capture)**
-
 * Se capturan los cambios en tiempo real desde los logs internos de la BD.
 * Refleja **insert, update, delete** sin recargar la tabla completa.
 * Ideal para sincronización continua.
 
 ### **D) Streaming**
-
 * Flujo constante de datos: logs, métricas, eventos, IoT, clics…
 * Requiere una plataforma capaz de manejar grandes volúmenes en tiempo real.
 
@@ -83,22 +74,22 @@ En un sistema moderno de Big Data, el flujo general suele ser:
 ```
       Origen de datos
  (BD, API, SaaS, ficheros, IoT)
-             │
-             ▼
-     Transferencia / Ingesta
+              │
+              ▼
+      Transferencia / Ingesta
  (batch, incremental, CDC, streaming)
-             │
-             ▼
-       Data Lake / S3
-   (raw → staged → curated)
-             │
-             ▼
-       Procesamiento
- (Spark, Flink, Pandas, ML)
-             │
-             ▼
-        Consumo analítico
-    (dashboards, modelos, apps)
+              │
+              ▼
+        Data Lake / S3
+    (raw → staged → curated)
+              │
+              ▼
+        Procesamiento
+  (Spark, Flink, Pandas, ML)
+              │
+              ▼
+         Consumo analítico
+     (dashboards, modelos, apps)
 ```
 
 La **integración** garantiza la coherencia de los datos.
@@ -110,64 +101,37 @@ Ambas conforman el **pipeline de datos** que es la base de toda arquitectura Big
 
 ## ⚙️ 4. ¿Qué retos existen en la integración y transferencia?
 
-1. **Heterogeneidad de formatos**
-
-   * SQL, CSV, JSON, APIs REST, logs, binarios…
-
-2. **Velocidades distintas**
-
-   * Algunos orígenes generan datos a diario, otros cada segundo.
-
-3. **Volumen elevado**
-
-   * Transferir millones de filas requiere herramientas escalables.
-
-4. **Consistencia y calidad**
-
-   * Evitar duplicados, inconsistencias temporales o registros corruptos.
-
-5. **Trazabilidad y auditoría**
-
-   * Es fundamental saber *cuándo* y *cómo* se movieron los datos.
-
-6. **Seguridad y privacidad**
-
-   * Especialmente relevante en datos personales (RGPD).
+1. **Heterogeneidad de formatos**: SQL, CSV, JSON, APIs REST, logs, binarios…
+2. **Velocidades distintas**: algunos orígenes generan datos a diario, otros cada segundo.
+3. **Volumen elevado**: transferir millones de filas requiere herramientas escalables.
+4. **Consistencia y calidad**: evitar duplicados, inconsistencias temporales o registros corruptos.
+5. **Trazabilidad y auditoría**: saber *cuándo* y *cómo* se movieron los datos.
+6. **Seguridad y privacidad**: especialmente relevante en datos personales (RGPD).
 
 ---
 
 ## 💡 5. ¿Por qué necesitamos herramientas específicas?
 
-Si bien en los primeros años del Big Data se usaban herramientas propias del ecosistema Hadoop (Sqoop, Flume), el panorama tecnológico ha evolucionado. Hoy se utilizan plataformas más modernas que:
+En los primeros sistemas Big Data basados en Hadoop eran habituales herramientas como **Sqoop** y **Flume** para mover datos entre bases de datos relacionales, HDFS y sistemas de logs. Sin embargo, estos proyectos han quedado prácticamente **obsoletos** y han sido sustituidos por soluciones más modernas.
 
-* funcionan tanto en on-premise como en cloud,
-* permiten conectores declarativos,
-* soportan CDC y streaming,
-* son fáciles de monitorizar y operar,
-* siguen patrones ELT modernos.
+En la práctica actual, la integración de datos se apoya en tres grandes piezas:
 
-Por eso trabajamos con:
+- **dlt**: librería Python para construir pipelines ELT de forma programática. Es la **herramienta principal de la práctica local** de UD2.
+- **Debezium**: captura de cambios en bases de datos relacionales (**CDC, Change Data Capture**) en tiempo (casi) real.
+- **Kafka + Kafka Connect**: plataforma de *streaming* y eventos que permite recibir, distribuir y persistir flujos de datos de alta velocidad.
 
-* **Airbyte** para ingesta batch e incremental,
-* **Debezium/CDC (vía Confluent)** para cambios en tiempo real,
-* **Kafka** para flujos de eventos y streaming.
+No son componentes intercambiables: un mismo sistema puede combinar ingesta ELT,
+captura de cambios y transporte de eventos.
 
----
-Perfecto.
-Aquí tienes **tres diagramas Mermaid** que puedes usar en la sección "Integración y transferencia de datos".
-Puedes usar uno solo o varios según dónde quieras insertarlos.
-
-Incluyo:
-
-1. **Diagrama general del flujo de integración y transferencia**
-2. **Diagrama comparativo de modos de transferencia (batch / incremental / CDC / streaming)**
-3. **Diagrama completo del pipeline moderno (Airbyte + CDC + Kafka + Data Lake)**
-
-Todos en sintaxis lista para copiar en Markdown.
+> **Airbyte** se presenta como plataforma de integración conceptual y como
+> ampliación opcional sobre servidor (EC2). No forma parte de la ruta
+> principal ni de la práctica local; la ingesta local se hace con **dlt**.
 
 ---
 
-# 🎨 **1. Diagrama general — Integración y transferencia de datos**
+## 🎨 Diagramas conceptuales
+
+### Diagrama general — Integración y transferencia de datos
 
 ```mermaid
 flowchart LR
@@ -177,9 +141,7 @@ flowchart LR
     D --> E[Consumo analítico<br/>(Dashboards, Informes, Modelos)]
 ```
 
----
-
-# 🔄 **2. Modos de transferencia — Diagrama comparativo**
+### Modos de transferencia — Diagrama comparativo
 
 ```mermaid
 flowchart TB
@@ -196,139 +158,114 @@ flowchart TB
 
 ---
 
-# 🧩 **3. Pipeline moderno completo — Airbyte + CDC + Kafka + Data Lake**
+# PARTE 1 — Integración local con dlt
 
-Este es perfecto para situar a los alumnos antes de la práctica.
+> Esta parte es la **práctica principal** de UD2. Se trabaja en local con Python,
+> dlt y DuckDB, sin infraestructura de servidor.
 
-```mermaid
-flowchart LR
+## 6. ¿Qué es dlt?
 
-    %% Fuentes
-    A1[(PostgreSQL<br/>Transaccional)]
-    A2[(APIs / SaaS)]
-    A3[(Ficheros CSV/JSON)]
+**dlt** (data load tool) es una librería Python *open-source* que permite definir
+pipelines ELT de forma programática. El pipeline se escribe en Python, se ejecuta
+localmente y puede cargar datos desde CSV, JSON, APIs, bases de datos, etc.
 
-    %% Airbyte (batch/incremental)
-    A1 --> B1[Airbyte<br/>Ingesta ELT]
-    A2 --> B1
-    A3 --> B1
+*Requisito:* `pip install dlt duckdb` (o el entorno Conda `sbd-lab`).
 
-    %% Data Lake
-    B1 --> C1[(Data Lake<br/>S3 / MinIO / Parquet)]
+### 6.1. Pipeline de ingesta
 
-    %% CDC Pipeline
-    A1 --> B2[Confluent Cloud<br/>CDC Source]
-    B2 --> D1[(Kafka Topic<br/>clientes_cdc)]
+Un recurso dlt es una función generadora decorada con `@dlt.resource`, que declara
+una `primary_key` para identificar la entidad; por sí sola no evita duplicados en append:
 
-    %% Consumer
-    D1 --> E1[Python Consumer<br/>Google Colab]
+```python
+import dlt
+import csv
+import pathlib
 
-    %% Procesamiento
-    C1 --> F1[Spark / Flink / Pandas<br/>Procesamiento batch]
-    D1 --> F2[Spark Streaming / ML en tiempo real]
-
-    %% Consumo
-    F1 --> G[Dashboards / BI / Reporting]
-    F2 --> G
+@dlt.resource(name="ventas", primary_key="venta_id")
+def ventas_csv(file_path="datos/practica_medallion/raw/ventas.csv"):
+    path = pathlib.Path(file_path)
+    with path.open("r", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            yield {
+                "venta_id": row["venta_id"],
+                "fecha": row["fecha"],
+                "comercio_id": row["comercio_id"],
+                "comercio": row["comercio"],
+                "zona_id": row["zona_id"],
+                "unidades": int(row["unidades"]),
+                "importe": float(row["importe"]),
+            }
 ```
 
----
+El pipeline se define con `dlt.pipeline(...)` indicando destino (`duckdb`) y
+dataset (`bronze`):
 
-## 6. Introducción a las herramientas de integración de datos moderna
-
-En los primeros sistemas Big Data basados en Hadoop eran habituales herramientas como **Sqoop** y **Flume** para mover datos entre bases de datos relacionales, HDFS y sistemas de logs. Sin embargo, estos proyectos han quedado prácticamente **obsoletos** y han sido sustituidos por soluciones más flexibles, pensadas para la nube y para arquitecturas *streaming*.
-
-En la práctica actual, la integración de datos se apoya en tres grandes piezas:
-
-- **Airbyte**: integración de datos (*ELT*) entre orígenes (APIs, ficheros, bases de datos, SaaS) y destinos (data lakes, data warehouses, bases analíticas).
-- **Debezium**: captura de cambios en bases de datos relacionales (**CDC, Change Data Capture**) en tiempo (casi) real.
-- **Kafka + Kafka Connect**: plataforma de *streaming* y eventos que permite recibir, distribuir y persistir flujos de datos de alta velocidad.
-
-El objetivo de esta sección es entender **qué hace cada herramienta**, **en qué casos usarla** y ver **ejemplos simples** que puedan servir de base para las prácticas de la unidad.
-
----
-
-## 7. Airbyte: integración ELT sin código
-
-### 7.1. ¿Qué es Airbyte?
-
-**Airbyte** es una plataforma de integración de datos (*data integration*) que permite mover datos desde muy diversos orígenes hasta un destino, utilizando conectores ya preparados. Se puede usar en dos modalidades:
-
-- **Airbyte OSS**: versión *open-source* que se despliega en local o en un servidor (por ejemplo, con Docker).
-- **Airbyte Cloud**: servicio gestionado en la nube, donde el proveedor se encarga de la infraestructura.
-
-En ambos casos, la idea es la misma:
-
-> Configurar *sources* (orígenes) y *destinations* (destinos), definir qué datos se quieren copiar y con qué frecuencia, y dejar que Airbyte se encargue del resto.
-
-### 7.2. Componentes básicos
-
-- **Source (origen)**: de dónde vienen los datos. Ej.: PostgreSQL, MySQL, API REST, fichero CSV en S3, Google Sheets…
-- **Destination (destino)**: dónde se escriben los datos. Ej.: MinIO/S3, BigQuery, Snowflake, PostgreSQL, data warehouse…
-- **Connection (conexión)**: une un source con un destino y define:
-  - qué tablas/streams se copian,
-  - el modo de sincronización (completo, incremental),
-  - la frecuencia (manual, cada X horas, cron…).
-
-### 7.3. Caso de uso típico
-
-Imaginemos un sistema transaccional en PostgreSQL con una tabla `ventas`. Queremos copiarla periódicamente a un *data lake* en formato Parquet:
-
-- **Source**: conector PostgreSQL.
-- **Destination**: conector S3/MinIO en modo Parquet.
-- **Connection**: sincronización incremental diaria.
-
-### 2.4. Ejemplo de configuración simplificada
-
-Airbyte se configura normalmente desde la interfaz web, pero conceptualmente podríamos representarlo así:
-
-```json
-{
-  "source": {
-    "type": "postgres",
-    "host": "db.internal",
-    "port": 5432,
-    "database": "ventas_db",
-    "username": "airbyte",
-    "password": "********"
-  },
-  "destination": {
-    "type": "s3",
-    "endpoint": "https://minio.ejemplo.local",
-    "bucket_name": "datalake",
-    "path_prefix": "raw/ventas/",
-    "format": "parquet"
-  },
-  "sync": {
-    "mode": "incremental",
-    "cursor_field": "updated_at",
-    "primary_key": ["id"],
-    "schedule": "0 2 * * *"
-  }
-}
+```python
+pipeline = dlt.pipeline(
+    pipeline_name="ingesta_medallion",
+    destination="duckdb",
+    dataset_name="bronze",
+)
+info = pipeline.run([ventas_csv(), reservas_jsonl(), meteo_csv(), zonas_csv()])
 ```
 
-> No es necesario escribir JSON: usaremos  la interfaz web, pero este ejemplo ayuda a entender qué parámetros hay «debajo».
+### 6.2. Carga incremental
+
+La práctica separa una carga completa con reemplazo, ejecutada dos veces, de
+una prueba incremental en otra tabla: un delta explícito con una venta nueva y
+una corrección, usando `merge` y `primary_key="venta_id"`. Repetir el delta no
+debe cambiar el resultado. Una fecha de venta no detecta por sí sola correcciones.
+
+### 6.3. Integración (join) en DuckDB
+
+Aplica las reglas de calidad antes de agregar ventas y reservas por separado a
+`(fecha, zona_id)`. Une después ambos agregados por fecha y zona; comprueba la
+unicidad del catálogo de zonas y de meteorología por fecha antes de unirlos.
+Las reservas no tienen `comercio_id`, `cliente` ni `importe`. Compara los totales
+antes y después de las uniones para detectar multiplicaciones (fanout).
+
+### 6.4. Reglas de calidad
+
+La ventana es `[2026-03-01, 2026-04-15)`. Para ventas exige ID no vacío y único,
+fecha en ventana, zona conocida, unidades entre 0 y 500 e importe positivo; rechaza
+todas las filas de un ID duplicado. Para reservas comprueba ID, fecha, personas
+y zona según la tarea. Mide los rechazos por regla y sus intersecciones.
+
+### 6.5. Repetibilidad e idempotencia
+
+Comprueba recuentos, sumas y duplicados tras repetir la carga completa. En la
+prueba aislada del delta, verifica inserción, corrección y reejecución. Declarar
+`primary_key` o un cursor incremental no garantiza por sí solo evitar duplicados.
+
+### 6.6. Ampliación opcional
+
+Prueba a cargar los mismos datos cambiando el destino a `postgres` en lugar de
+`duckdb` (requiere PostgreSQL corriendo). El mismo código, distinto destino:
+dlt soporta PostgreSQL, BigQuery, Snowflake, Databricks y más.
 
 ---
 
-## 3. Debezium: captura de cambios en bases de datos (CDC)
+# PARTE 2 — Streaming y CDC con Kafka
 
-### 3.1. ¿Qué es CDC?
+> Esta parte es **continuación** de la unidad: Debezium, Kafka y Kafka Connect
+> para captura de cambios y streaming. Airbyte se menciona como plataforma
+> conceptual y ampliación opcional sobre servidor (EC2).
 
-Cuando trabajamos con bases de datos relacionales en producción (ERP, CRM, aplicaciones web, etc.), no basta con copiar la tabla completa de vez en cuando. Queremos:
+## 7. Debezium: captura de cambios (CDC)
 
-* saber **qué filas se han insertado**,
-* **qué filas se han actualizado**,
-* **qué filas se han borrado**,
+### 7.1. ¿Qué es CDC?
 
-y hacerlo en tiempo (casi) real, sin lanzar consultas pesadas o bloquear la base de datos.
+Cuando trabajamos con bases de datos relacionales en producción, no basta con
+copiar la tabla completa de vez en cuando. Queremos saber **qué filas se han
+insertado**, **qué filas se han actualizado** y **qué filas se han borrado**, y
+hacerlo en tiempo (casi) real, sin lanzar consultas pesadas ni bloquear la base
+de datos. A esto se le llama **Change Data Capture (CDC)**.
 
-A esto se le llama **Change Data Capture (CDC)**.
+### 7.2. ¿Qué hace Debezium?
 
-### 3.2. ¿Qué hace Debezium?
-
-**Debezium** es una plataforma *open-source* diseñada para CDC. En lugar de leer las tablas directamente, se conecta a los **logs internos** de la base de datos (binlog, WAL, etc.) y convierte cada cambio en un evento:
+**Debezium** es una plataforma *open-source* diseñada para CDC. En lugar de leer
+las tablas directamente, se conecta a los **logs internos** de la base de datos
+(binlog, WAL, etc.) y convierte cada cambio en un evento:
 
 * inserción → evento «create»
 * actualización → evento «update»
@@ -336,11 +273,11 @@ A esto se le llama **Change Data Capture (CDC)**.
 
 Normalmente Debezium se despliega junto a **Kafka Connect**, de forma que:
 
-1. La base de datos genera sus logs internos de siempre (no hace falta modificar la aplicación).
+1. La base de datos genera sus logs internos (no hace falta modificar la aplicación).
 2. Debezium lee esos logs y los envía a Kafka.
 3. Cada tabla monitorizada se convierte en un *topic* de Kafka donde van llegando los cambios.
 
-### 3.3. Ejemplo conceptual
+### 7.3. Ejemplo conceptual
 
 Supongamos una tabla `pedidos` en PostgreSQL:
 
@@ -353,15 +290,8 @@ CREATE TABLE pedidos (
 );
 ```
 
-Con Debezium configurado sobre esta base de datos:
-
-* Cuando se inserta un nuevo pedido, aparece un mensaje en el *topic* `dbserver1.public.pedidos`.
-* Cuando se actualiza un pedido (por ejemplo, cambia el `total`), se publica otro mensaje con **antes y después** de la fila.
-* Lo mismo para las eliminaciones.
-
-Estos mensajes pueden consumirse después desde Spark, Flink u otra herramienta para actualizar vistas analíticas, dashboards, etc.
-
-Un ejemplo simplificado de mensaje (en formato JSON abreviado) podría ser:
+Con Debezium configurado, aparece un mensaje en el *topic* `dbserver1.public.pedidos`
+por cada cambio. Un ejemplo simplificado de mensaje (JSON abreviado):
 
 ```json
 {
@@ -372,11 +302,14 @@ Un ejemplo simplificado de mensaje (en formato JSON abreviado) podría ser:
 }
 ```
 
+Estos mensajes pueden consumirse después desde Spark, Flink u otra herramienta para
+actualizar vistas analíticas, dashboards, etc.
+
 ---
 
-## 4. Kafka y Kafka Connect: *streaming* de eventos
+## 8. Kafka y Kafka Connect: *streaming* de eventos
 
-### 4.1. Kafka como «bus de datos» en tiempo real
+### 8.1. Kafka como «bus de datos» en tiempo real
 
 **Apache Kafka** es una plataforma de *streaming* distribuida que permite:
 
@@ -384,15 +317,11 @@ Un ejemplo simplificado de mensaje (en formato JSON abreviado) podría ser:
 * Almacenarlos de forma distribuida (en *topics*).
 * Servirlos a múltiples consumidores (*consumers*) en paralelo.
 
-Se utiliza para:
+Se utiliza para logs de aplicaciones, eventos de usuarios, métricas de sistemas,
+integraciones entre microservicios y como «tubería» central donde Debezium y otras
+herramientas envían sus datos.
 
-* Logs de aplicaciones,
-* eventos de usuarios (clics, navegación),
-* métricas de sistemas,
-* integraciones entre microservicios,
-* y como «tubería» central donde Debezium y otras herramientas envían sus datos.
-
-### 4.2. Conceptos básicos
+### 8.2. Conceptos básicos
 
 * **Topic**: «canal» donde se publican mensajes (por ejemplo, `ventas`, `logs_servidor`).
 * **Partition**: subdivisión de un topic para paralelizar la lectura/escritura.
@@ -400,60 +329,52 @@ Se utiliza para:
 * **Consumer**: servicio que lee mensajes de un topic.
 * **Broker**: servidor Kafka que almacena y sirve los datos.
 
-### 4.3. Kafka Connect
+### 8.3. Kafka Connect
 
 **Kafka Connect** es un componente de Kafka que simplifica la tarea de:
 
 * leer datos de una fuente externa → topic Kafka (conectores *source*),
 * enviar datos desde un topic Kafka → sistema externo (conectores *sink*).
 
-Ejemplos de conectores *sink* habituales:
+Ejemplos de conectores *sink* habituales: sink a S3/RustFS (para *data lake*),
+sink a Elasticsearch/OpenSearch (para búsqueda y dashboards), sink a bases SQL de
+apoyo (para vistas materializadas).
 
-* sink a S3 / MinIO (para *data lake*),
-* sink a Elasticsearch / OpenSearch (para búsqueda y dashboards),
-* sink a bases SQL de apoyo (para vistas materializadas).
----
-# 📘 **5. Introudcción a MinIO**
-
-**MinIO** es una alternativa *open-source* y ligera al servicio Amazon S3.
-
-Implementa la API oficial de S3, por lo que herramientas como Airbyte, Spark, Kafka Connect o Python pueden trabajar con MinIO exactamente igual que si fuera AWS S3.
-
-### ¿Para qué lo usamos en Big Data?
-
--   Para simular un **data lake** (zona RAW / STAGED / CURATED).
--   Para almacenar **ficheros Parquet**, **CSV**, **JSON**, logs…
--   Para probar pipelines sin necesidad de usar AWS.
-
-### ¿Por qué lo usamos en clase?
-
--   No requiere cuenta cloud.
--   Es muy ligero (solo un contenedor Docker).
--   Compatible con los conectores modernos.
-
-------------------------------------------------------------------------
-
-# 📘 **6. ¿Qué es Zookeeper?**
-
-Tradicionalmente, Kafka dependía de un sistema externo llamado **Zookeeper**, cuyo cometido es:
-
--   Mantener información de estado de los brokers Kafka
--   Coordinar controladores en el cluster
--   Elegir líderes para particiones
--   Almacenar metadatos de configuración
-
-**HOY:** Kafka moderno incluye un modo llamado *KIP-500* que elimina Zookeeper, pero muchas distribuciones de Debezium y Kafka Connect **todavía usan la arquitectura clásica**.
-
-### ¿Por qué aparece en nuestra práctica?
-
-Porque Debezium + Kafka Connect dependen de la arquitectura tradicional de Kafka, donde Zookeeper es obligatorio. Es importante conocerlo al menos a nivel conceptual.
 ---
 
-## 7. Ejemplos didácticos
+## 9. RustFS: almacenamiento de objetos S3-compatible (opcional)
 
-### 5.1. Ejemplo simple de productor Kafka en Python
+**RustFS** es un servidor de almacenamiento de objetos compatible con la API de
+Amazon S3, escrito en Rust. Se utiliza como alternativa local a MinIO, cuyo
+repositorio quedó archivado en 2026.
 
-Suponiendo que tenemos un broker Kafka accesible (local o en la nube), podemos enviar mensajes desde Python usando `kafka-python` o `confluent-kafka`. Ejemplo simplificado:
+* Para simular un **data lake** (zona RAW / STAGED / CURATED).
+* Para almacenar **ficheros Parquet**, **CSV**, **JSON**, logs…
+* Para probar pipelines sin necesidad de usar AWS.
+
+En clase: sin cuenta cloud, un solo contenedor Docker. Compatible con los
+conectores modernos.
+
+---
+
+## 10. ZooKeeper y KRaft
+
+Tradicionalmente, Kafka dependía de un sistema externo llamado **Zookeeper**,
+cuyo cometido es mantener información de estado de los brokers, coordinar
+controladores, elegir líderes para particiones y almacenar metadatos de
+configuración.
+
+En Kafka moderno, **KRaft** gestiona los metadatos sin ZooKeeper. Apache Kafka
+4.0 eliminó el modo ZooKeeper. Para prácticas locales nuevas, usar Kafka en modo
+KRaft (sin ZooKeeper) o un Kafka gestionado en cloud.
+
+---
+
+## 11. Ejemplo didáctico: productor Kafka en Python
+
+Suponiendo que tenemos un broker Kafka accesible (local o en la nube), podemos
+enviar mensajes desde Python usando `kafka-python` o `confluent-kafka`. Ejemplo
+simplificado:
 
 ```python
 from kafka import KafkaProducer
@@ -476,132 +397,75 @@ producer.send("ventas", value=evento)
 producer.flush()
 ```
 
-Este código envía un mensaje JSON al topic `ventas`. En una práctica, otro script (o un notebook) podría leer estos eventos y contarlos, agruparlos, etc.
+Este código envía un mensaje JSON al topic `ventas`. En una práctica, otro script
+(o un notebook) podría leer estos eventos y contarlos, agruparlos, etc.
 
-### 5.2. Esquema de integración completo
+---
+
+## 12. Esquema de integración completo
 
 Un flujo moderno de integración podría ser:
 
-1. **Airbyte** copia tablas «lentas» (maestros, catálogos) desde PostgreSQL a S3.
+Como ejemplo conceptual, no como arquitectura obligatoria del laboratorio:
+
+1. **dlt** copia tablas «lentas» (maestros, catálogos) desde PostgreSQL a RustFS/S3.
 2. **Debezium** captura los cambios en las tablas transaccionales (pedidos, pagos) y los envía a Kafka.
 3. **Kafka Connect** vuelca esos eventos a otra base de datos o a un *data lake* en tiempo real.
 4. **Spark** o **Flink** consumen los datos de Kafka para construir vistas analíticas o modelos de ML.
 
 Gráficamente:
 
-```text
-PostgreSQL  ──(Airbyte batch)──▶  S3 (data lake)
+```
+PostgreSQL  ──(dlt batch)──▶  RustFS (data lake)
       │
-      └─(Debezium CDC)──▶ Kafka ──(Connect sink)──▶ S3 / DW / Elastic
+      └─(Debezium CDC)──▶ Kafka ──(Connect sink)──▶ RustFS / DW / Elastic
 ```
 
 ---
 
-## 8. Actividad práctica: *pipelines* con Airbyte, Debezium y Kafka
+## 13. Otras herramientas: Airbyte (conceptual / ampliación)
 
-Al final de la unidad, se propone una actividad integradora donde el alumnado diseñará un pequeño ecosistema moderno de integración de datos. La actividad tiene dos variantes para adaptarse a las capacidades de los equipos:
+**Airbyte** es una plataforma de integración de datos (*data integration*) que
+permite mover datos desde muy diversos orígenes hasta un destino, utilizando
+conectores ya preparados. Se puede usar en dos modalidades:
 
-* **Variante A (local con Docker)**: para quienes dispongan de hardware suficiente (mínimo 8 GB RAM recomendados).
-* **Variante B (cloud / servicios gestionados)**: para quienes tengan hardware limitado.
+- **Airbyte OSS**: versión que puede desplegarse en infraestructura propia (servidor).
+- **Airbyte Cloud**: servicio gestionado en la nube.
 
-### 6.1. Objetivo de la actividad
+### Componentes básicos
+- **Source (origen)**: de dónde vienen los datos (PostgreSQL, MySQL, API REST, fichero CSV en S3…).
+- **Destination (destino)**: dónde se escriben los datos (RustFS/S3, BigQuery, Snowflake, PostgreSQL…).
+- **Connection (conexión)**: une un source con un destino y define qué tablas/streams se copian, el modo de sincronización (completo, incremental) y la frecuencia.
 
-Diseñar y documentar un *pipeline* de datos que combine al menos **dos** de estas piezas:
+### Caso de uso típico
+Imaginemos un sistema transaccional en PostgreSQL con una tabla `ventas`. Queremos
+copiarla periódicamente a un *data lake* en formato Parquet:
+- **Source**: conector PostgreSQL.
+- **Destination**: conector S3/RustFS en modo Parquet.
+- **Connection**: sincronización incremental diaria.
 
-* Airbyte para ingesta *batch* o incremental,
-* Debezium para captura de cambios (CDC),
-* Kafka + *consumer* para procesar o visualizar los eventos.
-
-No es necesario desplegar todo el ecosistema completo, pero sí ver en funcionamiento:
-
-* una ingesta periódica o incremental con Airbyte, o
-* un flujo de cambios (CDC) que llegue hasta Kafka, o
-* un pequeño flujo de eventos simulados desde un *producer* Python a Kafka.
-
-### 6.2. Variante A: entorno local (Docker Compose)
-
-Para el que tenga equipo suficientes, se facilitar (o completar en clase) un `docker-compose.yml` con servicios como:
-
-calhost:8000`
-
-2. **Servicios auxiliares con Docker Compose**
-   Se proporciona un `docker-compose-bigdata.yaml` con:
-
-   * PostgreSQL (origen)
-   * Zookeeper + Kafka
-   * Debezium (CDC)
-   * MinIO (destino tipo S3)
-
-   Se ejecuta con:
-
-   ```bash
-   docker compose -f docker-compose-bigdata.yaml up -d
-   ```
+> **Nota:** Airbyte es una **ampliación opcional** (servidor EC2), no la
+> ruta principal. La ingesta local de UD2 se hace con **dlt**. Airbyte destaca por
+> la cantidad de conectores (orígenes y destinos) que ofrece.
 
 ---
 
-### 📝 **Trabajo a realizar**
+## 14. Actividad práctica
 
-1. **Levantar los contenedores auxiliares**
-   (Postgres, Kafka, Zookeeper, Debezium, MinIO)
+La actividad es una única tarea con dos controles y calificación conjunta sobre 10:
 
-2. **Configurar Airbyte OSS**
-   Crear una conexión de ejemplo:
+1. [Parte 1: lote con dlt y DuckDB](../03-practicas/Tareas/005/00-Integracion_y_calidad/UD2_Practica_Integracion_Parte1_dlt.md): calidad, agregación sin fanout y paquete de relevo con snapshot y hashes.
+2. [Parte 2: cambios y Kafka](../03-practicas/Tareas/005/00-Integracion_y_calidad/UD2_Practica_Integracion_Parte2_Kafka.md): reutiliza el relevo, captura cambios reales, persiste el estado y lo reconcilia por ID y por agregado con el batch actualizado. Mantiene ventana, reglas, grano y medidas de la Parte 1.
 
-   * **Source:** PostgreSQL local
-   * **Destination:** MinIO (S3 compatible)
-   * **Modo:** *Incremental* o *Full Refresh*
-   * Ejecutar una sincronización y verificar los ficheros generados.
-
-3. **Configurar Debezium para CDC**
-
-   * Registrar el conector Debezium apuntando a la tabla de práctica.
-   * Detectar el topic generado en Kafka.
-
-4. **Escribir un pequeño script Python**
-   Consumidor que:
-
-   * lea los mensajes CDC del topic de Kafka,
-   * los muestre por pantalla o los guarde en un fichero.
+Airbyte en EC2 es una ampliación voluntaria; RustFS no es requisito del laboratorio.
 
 ---
 
-### 6.3. Variante B: entorno *cloud* (sin instalaciones locales pesadas)
+## 15. Resumen
 
-Para el alumnado sin capacidad de cómputo suficiente, se puede plantear una alternativa apoyada en cuentas gratuitas o de estudiante (según disponibilidad del centro y del curso):
-
-* Uso de **Airbyte Cloud** o instancia desplegada en la nube, accesible desde el navegador.
-* Uso de un **cluster Kafka gestionado** (por ejemplo, un servicio con plan gratuito o un cluster preparado ) donde:
-
-  * ya existan credenciales,
-  * y solo haya que conectarse con un *producer/consumer* ligero (Python) desde su equipo o desde un notebook en la nube (Google Colab, por ejemplo).
-
-En este caso, las tareas serían:
-
-1. Acceder a la interfaz *cloud* de Airbyte (o similar) y revisar/construir una conexión ejemplo (aunque no puedan administrar el servidor).
-2. Usar un cuaderno de Python en la nube (Colab) que se conecta al Kafka gestionado (con credenciales proporcionadas) para:
-
-   * enviar algunos eventos de ejemplo,
-   * consumirlos y mostrarlos en un gráfico o tabla simple.
-
-### 6.4. Entregables comunes
-
-Independientemente de la variante elegida, se entregará:
-
-* Un **diagrama del flujo de datos** (puede ser dibujado con una herramienta sencilla o en Markdown usando texto).
-* Un breve **informe técnico** (1–2 páginas) que explique:
-
-  * qué herramienta se ha usado para qué,
-  * qué datos se mueven y con qué frecuencia,
-  * qué problemas se han encontrado y cómo se han resuelto.
-* Fragmentos de **configuración o código** utilizados (scripts Python, extractos de configuración, etc.).
-* Capturas de pantalla clave del pipeline en funcionamiento (Airbyte, Debezium, panel de Kafka, notebooks… cuando sea posible).
-
-Opcionalmente, se puede añadir para esta actividad al final de la unidad:
-
-* diseño del pipeline,
-* correcta configuración de las herramientas,
-* documentación y claridad de la explicación,
-* reflexión sobre ventajas/inconvenientes de la arquitectura elegida.
-
-
+- **Integración**: unificar datos heterogéneos en una visión coherente.
+- **Transferencia**: mover datos al lugar adecuado en el momento adecuado.
+- **Parte 1 (local)**: **dlt** (ingesta ELT, incremental, calidad, idempotencia) + DuckDB.
+- **Parte 2 (continuación)**: **Debezium** (CDC), **Kafka** (streaming), **Kafka Connect** y estado persistido del consumidor.
+- **Ampliación (opcional)**: **Airbyte** sobre servidor (EC2). Destaca por la cantidad de conectores.
+- La elección depende del tipo de datos, la velocidad y la infraestructura disponible.

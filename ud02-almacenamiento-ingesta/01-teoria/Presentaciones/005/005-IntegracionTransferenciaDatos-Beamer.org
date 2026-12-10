@@ -1,144 +1,268 @@
 #+TITLE: Herramientas de Integración y Transferencia de Datos
-#+AUTHOR: Tu Nombre
+#+AUTHOR: José Manuel Sánchez Álvarez
 #+DATE: \today{}
 #+LATEX_CLASS: beamer
 #+OPTIONS: toc:nil
 #+LATEX_HEADER: \usetheme{metropolis}
-#+LATEX_HEADER: \usepackage{adjustbox}
 
-* Introducción
-La transferencia eficiente de datos es crucial en Big Data. Herramientas como:
-- **Apache Sqoop**: Transferencia de datos estructurados.
-- **Apache Flume**: Ingesta de datos no estructurados.
+* Integración y transferencia de datos en Big Data
 
----
-
-* Apache Sqoop: Transferencia de Datos Estructurados
-** Características Clave
-1. **Interoperabilidad con Bases de Datos Relacionales**:
-   - Compatible con MySQL, PostgreSQL, Oracle, SQL Server, DB2.
-2. **Transferencia Bidireccional**:
-   - Importar datos desde bases de datos hacia Hadoop.
-   - Exportar datos procesados desde Hadoop hacia las bases de datos.
-3. **Optimización Automática**:
-   - Particionamiento de datos para optimizar la transferencia.
-4. **Compatibilidad con el Ecosistema Hadoop**:
-   - Integración con HDFS, Hive, y HBase.
-
-** Ventajas
-- Simplifica la integración de datos estructurados.
-- Alta escalabilidad y eficiencia.
-- Compatible con múltiples bases de datos.
-
-** Desventajas
-- No adecuado para flujos en tiempo real.
-- Limitado a datos estructurados.
-
-** Casos de Uso
-- Migración de datos históricos hacia Hadoop.
-- Integración de datos empresariales.
-- Exportación de resultados analíticos.
-
-** Ejemplo Práctico
-- **Importar datos desde MySQL a HDFS**:
-  ```bash
-  sqoop import \
-    --connect jdbc:mysql://localhost/database_name \
-    --username user \
-    --password password \
-    --table table_name \
-    --target-dir /user/hadoop/target_directory
-  ```
-- **Exportar datos desde HDFS a MySQL**:
-  ```bash
-  sqoop export \
-    --connect jdbc:mysql://localhost/database_name \
-    --username user \
-    --password password \
-    --table table_name \
-    --export-dir /user/hadoop/source_directory
-  ```
+La integración y la transferencia son fases críticas de cualquier arquitectura Big Data:
+- Los datos no llegan solos al data lake: hay que traerlos desde múltiples orígenes.
+- Garantizar que sean **completos, consistentes, actualizados y utilizables**.
 
 ---
 
-* Apache Flume: Transferencia de Datos No Estructurados
-** Características Clave
-1. **Ingesta Continua**:
-   - Ideal para logs, eventos, y datos en tiempo real.
-2. **Arquitectura Flexible**:
-   - Componentes clave:
-     - **Source**: Captura datos desde logs o eventos.
-     - **Channel**: Buffer para garantizar la entrega.
-     - **Sink**: Envía los datos al sistema de almacenamiento final.
-3. **Alta Escalabilidad**:
-   - Soporta configuraciones distribuidas.
-4. **Tolerancia a Fallos**:
-   - Garantiza la entrega en caso de fallos.
+* ¿Qué es integrar datos?
 
-** Ventajas
-- Ideal para flujos en tiempo real.
-- Arquitectura robusta y escalable.
-- Compatible con múltiples fuentes y destinos.
+- Combinar/unificar/reconciliar datos de varias fuentes para obtener una visión coherente.
+- Fuentes: BD transaccionales, APIs REST, CSV/JSON/Parquet, SaaS, IoT, logs.
+- No es solo copiar: alinear estructuras, formatos, significados y tiempos.
 
-** Desventajas
-- No adecuado para datos estructurados.
-- Transferencia unidireccional.
-
-** Casos de Uso
-- Ingesta de logs hacia HDFS.
-- Flujos de datos IoT.
-- Captura de eventos en tiempo real.
-
-** Ejemplo Práctico
-- **Configurar un flujo de datos de logs a HDFS**:
-  - **Archivo de Configuración (flume.conf):**
-    ```properties
-    agent.sources = source1
-    agent.channels = channel1
-    agent.sinks = sink1
-
-    agent.sources.source1.type = exec
-    agent.sources.source1.command = tail -F /var/log/syslog
-    agent.sources.source1.channels = channel1
-
-    agent.channels.channel1.type = memory
-    agent.channels.channel1.capacity = 1000
-    agent.channels.channel1.transactionCapacity = 100
-
-    agent.sinks.sink1.type = hdfs
-    agent.sinks.sink1.hdfs.path = hdfs://localhost:8020/logs/
-    agent.sinks.sink1.hdfs.fileType = DataStream
-    ```
-  - **Ejecutar el Agente de Flume**:
-    ```bash
-    flume-ng agent --conf conf --name agent --conf-file flume.conf
-    ```
+** Objetivos clave
+- Unificar información fragmentada.
+- Convertir datos heterogéneos a un formato común.
+- Resolver inconsistencias y duplicados.
+- Facilitar análisis posteriores (Spark, Pandas, ML).
+- Mantener una versión actualizada y coherente.
 
 ---
 
-* Comparación: Apache Sqoop vs Apache Flume
-#+ATTR_LATEX: :environment table :align lll :width \linewidth :options \centering
-#+BEGIN_LATEX
-\begin{adjustbox}{width=\linewidth}
-\begin{tabular}{|l|l|l|}
-\hline
-\textbf{Aspecto} & \textbf{Apache Sqoop} & \textbf{Apache Flume} \\
-\hline
-Tipo de Datos    & Datos estructurados (bases de datos). & Datos no estructurados (logs, eventos). \\
-Dirección        & Transferencia bidireccional. & Transferencia unidireccional. \\
-Velocidad        & Procesos por lotes (batch). & Flujos en tiempo real (streaming). \\
-Escalabilidad    & Alta, optimizada para grandes volúmenes. & Alta, optimizada para flujos continuos. \\
-Casos de Uso     & Migración de datos entre bases y Hadoop. & Ingesta de logs, eventos y flujos. \\
-\hline
-\end{tabular}
-\end{adjustbox}
-#+END_LATEX
+* ¿Qué es transferir datos?
+
+Mover los datos desde su origen hasta donde se almacenan y procesan.
+
+** Modalidades
+- **Batch**: por lotes (cada noche/hora).
+- **Incremental**: solo registros nuevos o modificados.
+- **CDC**: captura cambios en tiempo (casi) real desde los logs de la BD.
+- **Streaming**: flujo constante (logs, métricas, IoT, clics).
 
 ---
 
-* Conclusión
-- **Apache Sqoop**:
-  - Ideal para datos estructurados y transferencias bidireccionales.
-- **Apache Flume**:
-  - Diseñado para flujos en tiempo real y datos no estructurados.
-- La elección depende del tipo de datos y la necesidad específica del proyecto.
+* Arquitectura general
+
+#+BEGIN_SRC text
+Origen de datos (BD, API, SaaS, CSV, IoT)
+        │
+        ▼
+Transferencia / Ingesta (batch, incremental, CDC, streaming)
+        │
+        ▼
+Data Lake / S3 (raw → staged → curated)
+        │
+        ▼
+Procesamiento (Spark, Flink, Pandas, ML)
+        │
+        ▼
+Consumo analítico (dashboards, informes, modelos)
+#+END_SRC
+
+---
+
+* Retos de la integración y transferencia
+
+1. Heterogeneidad de formatos.
+2. Velocidades distintas.
+3. Volumen elevado.
+4. Consistencia y calidad.
+5. Trazabilidad y auditoría.
+6. Seguridad y privacidad (RGPD).
+
+---
+
+* ¿Por qué herramientas modernas?
+
+- Sqoop y Flume (Hadoop) han quedado obsoletos.
+- Hoy: plataformas flexibles, pensadas para cloud y streaming.
+- Tres grandes piezas:
+  - **dlt**: librería Python para pipelines ELT. **Herramienta principal de la práctica local**.
+  - **Debezium**: captura de cambios (CDC).
+  - **Kafka + Kafka Connect**: streaming de eventos.
+- Airbyte: plataforma conceptual y ampliación voluntaria en EC2.
+
+---
+
+* PARTE 1 — Integración local con dlt
+
+La práctica principal de UD2. Se trabaja en local con Python, dlt y DuckDB, sin infraestructura de servidor.
+
+---
+
+* dlt: ¿qué es?
+
+- Librería Python open-source para pipelines ELT programáticos.
+- Se ejecuta localmente; carga desde CSV, JSON, APIs, BDs.
+- Requisito: `pip install dlt duckdb` (o entorno `sbd-lab`).
+
+---
+
+* dlt: pipeline de ingesta
+
+- Recurso decorado con `@dlt.resource(name=..., primary_key=...)`.
+- Función generadora que hace `yield` de diccionarios.
+- Pipeline: `dlt.pipeline(pipeline_name, destination="duckdb", dataset_name="bronze")`.
+- `pipeline.run([...])` ejecuta la carga.
+
+---
+
+* dlt: carga incremental
+
+- `dlt.sources.incremental("fecha", initial_value="2000-01-01")`.
+- Solo carga filas con `fecha >= last_date.last_value`.
+- Un cursor por fecha no detecta por sí solo correcciones; prueba un delta explícito con merge y clave.
+
+---
+
+* dlt: integración en DuckDB
+
+- `CREATE OR REPLACE TABLE bronze.curated AS SELECT ... FROM bronze.ventas v LEFT JOIN bronze.reservas r ... LEFT JOIN bronze.meteo m ...`
+- Agrega ventas y reservas por fecha y zona antes de unir; meteo se une por fecha. Comprueba unicidad y ausencia de fanout.
+
+---
+
+* dlt: reglas de calidad
+
+- Ventana [2026-03-01, 2026-04-15), ID único, zona conocida, unidades 0-500 e importe positivo; mide rechazos y solapamientos.
+- Identificar filas incorrectas y estrategias de limpieza.
+
+---
+
+* dlt: idempotencia
+
+- La clave y el cursor no garantizan por sí solos evitar duplicados; verifica la reejecución.
+- Verificar: `SELECT venta_id, COUNT(*) ... HAVING COUNT(*) > 1`.
+
+---
+
+* dlt: ampliación opcional
+
+- Cambiar destino a `postgres` (requiere PostgreSQL).
+- El mismo código, distinto destino: dlt soporta PostgreSQL, BigQuery, Snowflake, Databricks.
+
+---
+
+* PARTE 2 — Streaming y CDC con Kafka
+
+Continuación de la unidad: Debezium, Kafka y Kafka Connect.
+
+---
+
+* Debezium: captura de cambios (CDC)
+
+- No basta con copiar la tabla completa periódicamente.
+- Queremos saber qué filas se insertaron, actualizaron o borraron, en tiempo real.
+- Se conecta a los logs internos de la BD (binlog, WAL).
+- Convierte cada cambio en un evento: create / update / delete.
+- Se despliega con Kafka Connect: cada tabla → topic de Kafka.
+
+** Ejemplo
+- Tabla `pedidos` en PostgreSQL.
+- Insertar → mensaje en topic `dbserver1.public.pedidos`.
+- Actualizar → mensaje con `before` y `after`.
+- Formato: `{"op":"u","before":{"id":10,"total":50},"after":{"id":10,"total":60}}`
+
+---
+
+* Kafka: bus de datos en tiempo real
+
+- Plataforma de streaming distribuida.
+- Recibe (producers), almacena (topics), sirve (consumers).
+
+** Conceptos básicos
+- **Topic**: canal de mensajes (ventas, logs_servidor).
+- **Partition**: subdivisión para paralelizar.
+- **Producer / Consumer**: envía / lee.
+- **Broker**: servidor Kafka.
+
+** Kafka Connect
+- Fuente externa → topic (source).
+- Topic → sistema externo (sink): S3/RustFS, Elasticsearch, bases SQL.
+
+---
+
+* RustFS: almacenamiento S3-compatible (opcional, no requerido)
+
+- Alternativa open-source y ligera a Amazon S3 (MinIO quedó archivado en 2026).
+- Simular un data lake (RAW / STAGED / CURATED).
+- Almacenar Parquet, CSV, JSON, logs.
+- Sin cuenta cloud, un solo contenedor Docker.
+
+---
+
+* ZooKeeper y KRaft
+
+- Tradicionalmente Kafka dependía de ZooKeeper.
+- Kafka moderno usa **KRaft** (sin ZooKeeper).
+- Apache Kafka 4.0 eliminó el modo ZooKeeper.
+- En el laboratorio local se usa el Compose de la tarea.
+
+---
+
+* Ejemplo: productor Kafka en Python
+
+#+BEGIN_SRC python
+from kafka import KafkaProducer
+import json
+from datetime import datetime
+
+producer = KafkaProducer(
+    bootstrap_servers="localhost:9092",
+    value_serializer=lambda v: json.dumps(v).encode("utf-8")
+)
+
+evento = {"cliente_id": 123, "producto_id": 45,
+          "cantidad": 2, "timestamp": datetime.utcnow().isoformat()}
+
+producer.send("ventas", value=evento)
+producer.flush()
+#+END_SRC
+
+---
+
+* Esquema de integración completo
+
+#+BEGIN_SRC text
+Ejemplo conceptual, no arquitectura obligatoria del laboratorio:
+PostgreSQL --(dlt batch)--> RustFS (data lake)
+      │
+      └─(Debezium CDC)--> Kafka --(Connect sink)--> RustFS / DW / Elastic
+#+END_SRC
+
+1. dlt copia tablas lentas (maestros, catálogos) a RustFS/S3.
+2. Debezium captura cambios en tablas transaccionales → Kafka.
+3. Kafka Connect vuelca eventos a RustFS/DW/Elastic.
+4. Spark/Flink consumen de Kafka para vistas analíticas o ML.
+
+---
+
+* Otras herramientas: Airbyte (conceptual / ampliación)
+
+- Plataforma de integración de datos (OSS o Cloud).
+- Componentes: Source, Destination, Connection.
+- Caso de uso: PostgreSQL → RustFS/S3 (Parquet), sincronización incremental.
+- **Ampliación opcional** (servidor EC2). Destaca por la cantidad de conectores.
+- La ingesta local de UD2 se hace con **dlt**, no con Airbyte.
+
+---
+
+* Actividad práctica
+
+** Parte 1 — dlt (local)
+- Carga completa repetida y delta con merge; calidad y agregación sin fanout.
+- Relevo: snapshot, hashes, SQL, métricas y agregado inicial.
+
+** Parte 2 — Kafka (continuación obligatoria)
+- Reutiliza el relevo; captura cambios reales y persiste el estado del consumidor.
+- Mismas reglas, ventana, grano y medidas; reconcilia por ID y agregado contra el batch actualizado.
+- Una bitácora CRISP-DM para los dos hitos: fuentes, decisiones y evidencias.
+- Airbyte en EC2 es voluntario; RustFS no es requisito.
+
+* Resumen
+
+- **Integración**: unificar datos heterogéneos en una visión coherente.
+- **Transferencia**: mover datos al lugar adecuado en el momento adecuado.
+- **Parte 1 (local)**: **dlt** (ingesta ELT, incremental, calidad, idempotencia) + DuckDB.
+- **Parte 2 (continuación)**: **Debezium** (CDC), **Kafka** (streaming), **Kafka Connect** y estado persistido del consumidor.
+- **Ampliación (opcional)**: **Airbyte** sobre servidor (EC2). Destaca por la cantidad de conectores.
+- La elección depende del tipo de datos, la velocidad y la infraestructura disponible.
