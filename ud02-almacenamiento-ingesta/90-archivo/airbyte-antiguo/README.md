@@ -39,4 +39,12 @@ uso posterior dependerá de los objetivos y de la infraestructura disponible.
 - `00-Integracion_y_calidad/` — práctica consolidada (Ruta A: dlt, Ruta B: Python + DuckDB)
 - `_profesor/operativa/airbyte_docker_compose.md` — documentación de la alternativa Airbyte (referencia)
 - `_profesor/operativa/ec2-airbyte.txt` — notas de despliegue Airbyte en EC2
+
+La ampliación futura prevista ya no se considera un simple contraste GUI:
+consiste en que el alumnado despliegue Airbyte 2.6 con `abctl` en una instancia
+EC2, realice una ingesta desde allí y cierre/limpie el recurso. El dimensionado
+anotado (t3.large, 50 GB; modo reducido con 2 CPU y 8 GB RAM) es una referencia
+por validar, no una garantía de que Learner Lab permita crearla o sostenerla.
+La instancia, instalación, conectores, ingesta y limpieza siguen pendientes de
+ensayo antes de publicar un enunciado.
 - `_profesor/redpanda-python/` — scripts de Redpanda (todavía válidos)

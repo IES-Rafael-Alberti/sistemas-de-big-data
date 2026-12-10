@@ -115,11 +115,13 @@ principal dlt/Kafka:
   estaba diseñada para Proxmox, por lo que hay que adaptar sus pasos al destino
   EC2 antes de proponerla.
 
-No es una actividad que se haya confirmado como preparada, probada o publicada
-para el alumnado en EC2: el documento siguiente es un antecedente, no un
-enunciado vigente listo para asignar. La versión y el procedimiento actuales
-deben comprobarse antes de retomarlo. Lo más interesante como ampliación sería
-comparar conectores y flujo de ingesta con dlt, no repetir la carga principal.
+El encargo de preparar y validar esta ampliación está abierto. La instancia de
+referencia (t3.large, 50 GB) y la versión Airbyte 2.6 con `abctl` constan en
+notas docentes, pero no se ha confirmado aquí la creación/prueba de la instancia,
+la instalación ni una ingesta desde EC2. Antes de asignarla hay que comprobar
+recursos y coste, fijar origen/destino y datos, y validar también parada y
+limpieza. Lo más interesante como ampliación sería comparar conectores y flujo
+de ingesta con dlt, no repetir la carga principal.
 
 **Recursos de la instancia:** verificar CPU, RAM y disco para que no se quede
 corta (referencia: t3.large + 50 GB). Airbyte dispone de un modo de bajos
